@@ -244,26 +244,12 @@ input:focus, textarea:focus { border-color: #777; }
     cursor: pointer;
 }
 
-.pet-character.playing {
-    animation: bounce .5s infinite alternate;
-}
+.pet-character.playing { animation: bounce .5s infinite alternate; }
+.pet-character.petting { animation: petting .7s ease; }
+.pet-character.flying { animation: flying 1s ease-in-out; }
 
-.pet-character.petting {
-    animation: petting .7s ease;
-}
-
-.pet-character.flying {
-    animation: flying 1s ease-in-out;
-}
-
-@keyframes bounce {
-    to { transform: translateY(-17px) rotate(8deg); }
-}
-
-@keyframes petting {
-    50% { transform: rotate(-12deg) scale(1.15); }
-}
-
+@keyframes bounce { to { transform: translateY(-17px) rotate(8deg); } }
+@keyframes petting { 50% { transform: rotate(-12deg) scale(1.15); } }
 @keyframes flying {
     25% { transform: translate(35px,-25px) rotate(15deg); }
     50% { transform: translate(-35px,-35px) rotate(-15deg); }
@@ -283,36 +269,13 @@ input:focus, textarea:focus { border-color: #777; }
     gap: 5px;
 }
 
-.pet-actions button {
-    padding: 13px 3px;
-    font-size: 9px;
-}
+.pet-actions button { padding: 13px 3px; font-size: 9px; }
 
-.pet-stats {
-    display: flex;
-    gap: 15px;
-    margin: 20px 0;
-}
-
+.pet-stats { display: flex; gap: 15px; margin: 20px 0; }
 .stat { flex: 1; text-align: left; }
-
-.stat span {
-    color: #888;
-    font: 9px Arial;
-    letter-spacing: 1px;
-}
-
-.meter {
-    height: 4px;
-    background: #333;
-    margin-top: 8px;
-}
-
-.meter div {
-    height: 100%;
-    background: #ddd;
-    transition: .3s;
-}
+.stat span { color: #888; font: 9px Arial; letter-spacing: 1px; }
+.meter { height: 4px; background: #333; margin-top: 8px; }
+.meter div { height: 100%; background: #ddd; transition: .3s; }
 
 .mood-options {
     display: grid;
@@ -333,18 +296,9 @@ input:focus, textarea:focus { border-color: #777; }
     border: 1px solid #333;
 }
 
-.music-icon {
-    font-size: 45px;
-    color: #bbb;
-    margin: 10px;
-}
-
+.music-icon { font-size: 45px; color: #bbb; margin: 10px; }
 .music-title { font-size: 17px; }
-
-#playlist {
-    text-align: left;
-    margin-top: 15px;
-}
+#playlist { text-align: left; margin-top: 15px; }
 
 .track {
     display: flex;
@@ -376,9 +330,7 @@ input:focus, textarea:focus { border-color: #777; }
     transition: transform .25s ease;
 }
 
-.guitar-performer.strumming {
-    animation: strumShake .26s ease-in-out 2;
-}
+.guitar-performer.strumming { animation: strumShake .26s ease-in-out 2; }
 
 @keyframes strumShake {
     0% { transform: rotate(0deg) scale(1); }
@@ -410,6 +362,72 @@ input:focus, textarea:focus { border-color: #777; }
     color: #111;
     border-color: #eee;
 }
+
+/* FARM / ZOO */
+.farm-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.farm-food-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.farm-rename-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    max-width: 540px;
+    margin: 0 auto 14px;
+}
+
+.farm-rename-row input {
+    margin: 0;
+    flex: 1 1 220px;
+}
+
+.farm-rename-row button {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.farm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.farm-card {
+    background: #161616;
+    border: 1px solid #2d2d2d;
+    padding: 14px 10px;
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.farm-card:hover { border-color: #555; transform: translateY(-2px); }
+.farm-card.selected { border-color: #eee; background: #222; }
+
+.farm-emoji { font-size: 36px; filter: grayscale(1); }
+.farm-name { font-size: 12px; color: #eee; margin-top: 6px; }
+.farm-meta { font-size: 10px; color: #888; margin-top: 4px; font-family: Arial, sans-serif; }
+
+.mini-meter {
+    height: 3px;
+    background: #333;
+    margin-top: 8px;
+    overflow: hidden;
+}
+.mini-meter div { height: 100%; background: #ddd; }
 
 .game-grid {
     display: grid;
@@ -499,20 +517,9 @@ input:focus, textarea:focus { border-color: #777; }
     transition: all .3s ease;
 }
 
-.envelope-box:hover {
-    border-color: #555;
-    background: #161616;
-}
-
-.envelope-icon {
-    font-size: 46px;
-    filter: grayscale(1);
-    transition: transform .4s ease;
-}
-
-.envelope-box.open .envelope-icon {
-    transform: scale(1.12);
-}
+.envelope-box:hover { border-color: #555; background: #161616; }
+.envelope-icon { font-size: 46px; filter: grayscale(1); transition: transform .4s ease; }
+.envelope-box.open .envelope-icon { transform: scale(1.12); }
 
 .envelope-letter {
     display: none;
@@ -522,21 +529,9 @@ input:focus, textarea:focus { border-color: #777; }
     animation: pop .35s ease;
 }
 
-.envelope-box.open .envelope-letter {
-    display: block;
-}
-
-.envelope-question {
-    font-size: 20px;
-    color: #eee;
-    margin-bottom: 16px;
-}
-
-.envelope-actions {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-}
+.envelope-box.open .envelope-letter { display: block; }
+.envelope-question { font-size: 20px; color: #eee; margin-bottom: 16px; }
+.envelope-actions { display: flex; justify-content: center; gap: 10px; }
 
 .envelope-reply {
     margin-top: 16px;
@@ -555,11 +550,7 @@ footer {
     line-height: 2.5;
 }
 
-.signature {
-    display: block;
-    color: #aaa;
-    margin-top: 5px;
-}
+.signature { display: block; color: #aaa; margin-top: 5px; }
 
 @media(max-width:450px) {
     body { padding: 35px 14px; }
@@ -851,6 +842,42 @@ Find the matching pairs.
 </div>
 
 </div>
+</section>
+
+<!-- FARM & ZOO -->
+
+<section class="section" id="farm">
+
+<div class="subtitle">05 — FAMILY & SANCTUARY</div>
+<h2>Bunny & Cat <em>Zoo.</em></h2>
+<p class="section-desc">feed them, name your family, remove extras, and pick two of the same kind to breed.</p>
+
+<div class="panel">
+<div class="farm-bar">
+<button onclick="adoptAnimal('Bunny')">+ ADOPT 🐇</button>
+<button onclick="adoptAnimal('Kitty')">+ ADOPT 🐈‍⬛</button>
+<button onclick="adoptAnimal('Bat')">+ ADOPT 🦇</button>
+<button class="dark" onclick="breedSelected()">♡ BREED SELECTED (2)</button>
+<button class="dark" onclick="resetFarm()">RESET ZOO</button>
+</div>
+
+<div class="farm-food-row">
+<button class="dark" onclick="feedFarm('carrot')">🥕 CARROT (BUNNY)</button>
+<button class="dark" onclick="feedFarm('fish')">🐟 FISH (CAT)</button>
+<button class="dark" onclick="feedFarm('apple')">🍎 APPLE (BAT)</button>
+<button class="dark" onclick="feedFarm('all')">♡ FEED ALL</button>
+</div>
+
+<div class="farm-rename-row">
+<input id="farmNameInput" placeholder="Name the selected animal or baby...">
+<button onclick="renameSelectedAnimal()">RENAME</button>
+<button class="dark" onclick="removeSelectedAnimal()">REMOVE</button>
+</div>
+
+<div class="result" id="farmStatus">Select an animal to rename or remove, or pick 2 of the same type to breed.</div>
+<div class="farm-grid" id="farmGrid"></div>
+</div>
+
 </section>
 
 <!-- NIGHT SKY — ORIGINAL VERSION -->
@@ -1258,7 +1285,7 @@ function autoPlayGuitar() {
     });
 }
 
-// TIC TAC TOE VS BOT
+// ARCADE — TIC TAC TOE VS BOT
 
 let cells = Array(9).fill('');
 let gameOver = false;
@@ -1328,57 +1355,33 @@ function botMove() {
 }
 
 function findBestMove() {
-
-    // BOT WIN
     for(let i=0;i<9;i++) {
         if(!cells[i]) {
             cells[i] = 'O';
-
-            if(getWinner(cells) === 'O') {
-                cells[i] = '';
-                return i;
-            }
-
+            if(getWinner(cells) === 'O') { cells[i] = ''; return i; }
             cells[i] = '';
         }
     }
 
-    // BLOCK PLAYER
     for(let i=0;i<9;i++) {
         if(!cells[i]) {
             cells[i] = 'X';
-
-            if(getWinner(cells) === 'X') {
-                cells[i] = '';
-                return i;
-            }
-
+            if(getWinner(cells) === 'X') { cells[i] = ''; return i; }
             cells[i] = '';
         }
     }
 
-    // CENTER
     if(!cells[4]) return 4;
 
-    // CORNERS
     const corners = [0,2,6,8].filter(i => !cells[i]);
+    if(corners.length) return corners[Math.floor(Math.random()*corners.length)];
 
-    if(corners.length) {
-        return corners[Math.floor(Math.random()*corners.length)];
-    }
-
-    const available = cells
-        .map((v,i) => v ? -1 : i)
-        .filter(i => i !== -1);
-
-    return available.length
-        ? available[Math.floor(Math.random()*available.length)]
-        : -1;
+    const available = cells.map((v,i) => v ? -1 : i).filter(i => i !== -1);
+    return available.length ? available[Math.floor(Math.random()*available.length)] : -1;
 }
 
 function checkGameEnd() {
     const winner = getWinner(cells);
-
     if(!winner) return false;
 
     gameOver = true;
@@ -1389,9 +1392,7 @@ function checkGameEnd() {
         DRAW: 'IT IS A DRAW.'
     };
 
-    document.getElementById('tttResult').textContent =
-        messages[winner];
-
+    document.getElementById('tttResult').textContent = messages[winner];
     return true;
 }
 
@@ -1399,10 +1400,7 @@ function resetTTT() {
     cells = Array(9).fill('');
     gameOver = false;
     botThinking = false;
-
-    document.getElementById('tttResult').textContent =
-        'YOUR TURN — X';
-
+    document.getElementById('tttResult').textContent = 'YOUR TURN — X';
     renderTTT();
 }
 
@@ -1418,16 +1416,11 @@ let locked = false;
 let matches = 0;
 
 function resetMemory() {
-    memoryCards = [...symbols,...symbols]
-        .sort(() => Math.random() - .5);
-
+    memoryCards = [...symbols,...symbols].sort(() => Math.random() - .5);
     flipped = [];
     locked = false;
     matches = 0;
-
-    document.getElementById('memoryResult').textContent =
-        'Find the matching pairs.';
-
+    document.getElementById('memoryResult').textContent = 'Find the matching pairs.';
     renderMemory();
 }
 
@@ -1437,38 +1430,28 @@ function renderMemory() {
 
     memoryCards.forEach((symbol,i) => {
         const btn = document.createElement('button');
-
-        btn.textContent =
-            flipped.includes(i) || symbol === null
-            ? (symbol || '✓') : '?';
+        btn.textContent = flipped.includes(i) || symbol === null ? (symbol || '✓') : '?';
 
         btn.onclick = () => {
-            if(locked || flipped.includes(i) ||
-               memoryCards[i] === null) return;
+            if(locked || flipped.includes(i) || memoryCards[i] === null) return;
 
             flipped.push(i);
             renderMemory();
 
             if(flipped.length === 2) {
                 locked = true;
-
                 const [a,b] = flipped;
 
                 if(memoryCards[a] === memoryCards[b]) {
                     memoryCards[a] = null;
                     memoryCards[b] = null;
-
                     matches++;
                     flipped = [];
                     locked = false;
 
                     document.getElementById('memoryResult').textContent =
-                        matches === 6
-                        ? 'You found every pair!'
-                        : 'ابوسك يافنان';
-
+                        matches === 6 ? 'You found every pair!' : 'ابوسك يافنان';
                     renderMemory();
-
                 } else {
                     setTimeout(() => {
                         flipped = [];
@@ -1484,6 +1467,207 @@ function renderMemory() {
 }
 
 resetMemory();
+
+// FARM & ZOO (FEED + BREED + RENAME + REMOVE)
+
+const ANIMAL_SPECS = {
+    Bunny: { emoji: '🐇', babyEmoji: '🐰', food: 'carrot' },
+    Kitty: { emoji: '🐈‍⬛', babyEmoji: '🐈', food: 'fish' },
+    Bat:   { emoji: '🦇', babyEmoji: '🦇', food: 'apple' }
+};
+
+const defaultFarm = [
+    { id: 1, type: 'Bunny', name: 'Mochi',  isBaby: false, hunger: 75, happy: 85 },
+    { id: 2, type: 'Bunny', name: 'Snow',   isBaby: false, hunger: 70, happy: 80 },
+    { id: 3, type: 'Kitty', name: 'Shadow', isBaby: false, hunger: 80, happy: 90 }
+];
+
+let farmAnimals = JSON.parse(localStorage.getItem('farmZooData') || 'null') || defaultFarm;
+let selectedIds = [];
+
+function saveFarm() {
+    localStorage.setItem('farmZooData', JSON.stringify(farmAnimals));
+}
+
+function adoptAnimal(type) {
+    const spec = ANIMAL_SPECS[type];
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    farmAnimals.push({
+        id,
+        type,
+        name: type + ' #' + (farmAnimals.length + 1),
+        isBaby: false,
+        hunger: 75,
+        happy: 85
+    });
+    saveFarm();
+    renderFarm();
+    document.getElementById('farmStatus').textContent = 'Adopted a new ' + type + ' ' + spec.emoji;
+}
+
+function toggleSelectAnimal(id) {
+    if(selectedIds.includes(id)) {
+        selectedIds = selectedIds.filter(x => x !== id);
+    } else {
+        if(selectedIds.length >= 2) selectedIds.shift();
+        selectedIds.push(id);
+    }
+
+    const input = document.getElementById('farmNameInput');
+    if(selectedIds.length > 0) {
+        const lastSelected = farmAnimals.find(x => x.id === selectedIds[selectedIds.length - 1]);
+        if(lastSelected) input.value = lastSelected.name;
+    } else {
+        input.value = '';
+    }
+
+    renderFarm();
+}
+
+function renameSelectedAnimal() {
+    const input = document.getElementById('farmNameInput');
+    const newName = input.value.trim();
+
+    if(selectedIds.length === 0) {
+        document.getElementById('farmStatus').textContent = 'Tap an animal card first to rename it.';
+        return;
+    }
+
+    if(!newName) {
+        document.getElementById('farmStatus').textContent = 'Type a name first.';
+        return;
+    }
+
+    const targetId = selectedIds[selectedIds.length - 1];
+    const animal = farmAnimals.find(x => x.id === targetId);
+    if(!animal) return;
+
+    animal.name = newName;
+    saveFarm();
+    renderFarm();
+    document.getElementById('farmStatus').textContent = 'Renamed to ' + newName + ' ♡';
+}
+
+function removeSelectedAnimal() {
+    if(selectedIds.length === 0) {
+        document.getElementById('farmStatus').textContent = 'Tap an animal card first to remove it.';
+        return;
+    }
+
+    const targetId = selectedIds[selectedIds.length - 1];
+    const target = farmAnimals.find(x => x.id === targetId);
+    if(!target) return;
+
+    farmAnimals = farmAnimals.filter(x => x.id !== targetId);
+    selectedIds = selectedIds.filter(id => id !== targetId);
+
+    const input = document.getElementById('farmNameInput');
+    if(selectedIds.length > 0) {
+        const nextSelected = farmAnimals.find(x => x.id === selectedIds[selectedIds.length - 1]);
+        input.value = nextSelected ? nextSelected.name : '';
+    } else {
+        input.value = '';
+    }
+
+    saveFarm();
+    renderFarm();
+    document.getElementById('farmStatus').textContent = 'Removed ' + target.name + ' from the zoo.';
+}
+
+function feedFarm(foodType) {
+    let fedCount = 0;
+
+    farmAnimals.forEach(a => {
+        const matchFood = foodType === 'all' || ANIMAL_SPECS[a.type].food === foodType;
+        const isSelected = selectedIds.length === 0 || selectedIds.includes(a.id);
+        if(matchFood && isSelected) {
+            a.hunger = Math.min(100, a.hunger + 20);
+            a.happy = Math.min(100, a.happy + 10);
+            fedCount++;
+        }
+    });
+
+    saveFarm();
+    renderFarm();
+
+    const labels = { carrot: '🥕 carrots', fish: '🐟 fish', apple: '🍎 apples', all: '♡ treats' };
+    document.getElementById('farmStatus').textContent =
+        fedCount > 0 ? 'Fed ' + fedCount + ' animal(s) with ' + labels[foodType] + '.' : 'No matching animals selected for that food.';
+}
+
+function breedSelected() {
+    if(selectedIds.length !== 2) {
+        document.getElementById('farmStatus').textContent = 'Pick 2 animals of the same type first.';
+        return;
+    }
+
+    const a = farmAnimals.find(x => x.id === selectedIds[0]);
+    const b = farmAnimals.find(x => x.id === selectedIds[1]);
+
+    if(!a || !b || a.type !== b.type) {
+        document.getElementById('farmStatus').textContent = 'They need to be the same kind to breed a family.';
+        return;
+    }
+
+    if(a.hunger < 40 || b.hunger < 40) {
+        document.getElementById('farmStatus').textContent = 'Feed them first so they have enough energy.';
+        return;
+    }
+
+    a.hunger = Math.max(0, a.hunger - 20);
+    b.hunger = Math.max(0, b.hunger - 20);
+
+    const spec = ANIMAL_SPECS[a.type];
+    const baby = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        type: a.type,
+        name: 'Baby ' + a.type,
+        isBaby: true,
+        hunger: 85,
+        happy: 95
+    };
+
+    farmAnimals.push(baby);
+    selectedIds = [baby.id];
+    document.getElementById('farmNameInput').value = baby.name;
+    saveFarm();
+    renderFarm();
+
+    document.getElementById('farmStatus').textContent =
+        'New family member arrived: ' + spec.babyEmoji + ' ' + baby.name + '! Type a name above to rename.';
+}
+
+function resetFarm() {
+    farmAnimals = JSON.parse(JSON.stringify(defaultFarm));
+    selectedIds = [];
+    document.getElementById('farmNameInput').value = '';
+    saveFarm();
+    renderFarm();
+    document.getElementById('farmStatus').textContent = 'Zoo reset to starters.';
+}
+
+function renderFarm() {
+    const grid = document.getElementById('farmGrid');
+    grid.innerHTML = '';
+
+    farmAnimals.forEach(a => {
+        const spec = ANIMAL_SPECS[a.type];
+        const card = document.createElement('div');
+        card.className = 'farm-card' + (selectedIds.includes(a.id) ? ' selected' : '');
+        card.onclick = () => toggleSelectAnimal(a.id);
+
+        card.innerHTML = `
+            <div class="farm-emoji">${a.isBaby ? spec.babyEmoji : spec.emoji}</div>
+            <div class="farm-name">${a.name} ${a.isBaby ? '· BABY' : ''}</div>
+            <div class="farm-meta">FULL ${a.hunger}% · JOY ${a.happy}%</div>
+            <div class="mini-meter"><div style="width:${a.hunger}%"></div></div>
+        `;
+
+        grid.appendChild(card);
+    });
+}
+
+renderFarm();
 
 // NIGHT SKY — ORIGINAL JAVASCRIPT
 
