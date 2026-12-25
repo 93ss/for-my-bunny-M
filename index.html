@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little World</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #080808;
+    color: #eeeeee;
+    font-family: Georgia, serif;
+    text-align: center;
+    min-height: 100vh;
+    padding: 50px 20px;
+}
+
+.container { max-width: 750px; margin: auto; }
+
+.subtitle {
+    font-family: Arial, sans-serif;
+    color: #777;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+
+h1 {
+    font-size: clamp(35px, 8vw, 60px);
+    font-weight: 300;
+    letter-spacing: 3px;
+    margin: 20px 0 10px;
+}
+
+h2 { font-weight: 300; font-size: 28px; }
+h2 em { color: #888; }
+
+.description {
+    color: #888;
+    font-size: 14px;
+    font-style: italic;
+    margin-bottom: 50px;
+}
+
+.section {
+    margin-top: 75px;
+    padding-top: 35px;
+    border-top: 1px solid #292929;
+}
+
+.section-desc {
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 25px;
+}
+
+.animals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.animal {
+    background: #151515;
+    border: 1px solid #292929;
+    padding: 25px 8px;
+    cursor: pointer;
+    transition: all .3s ease;
+}
+
+.animal:hover, .animal.active {
+    background: #242424;
+    border-color: #555;
+    transform: translateY(-5px);
+}
+
+.symbol {
+    font-size: 45px;
+    filter: grayscale(1);
+    transition: .3s;
+}
+
+.animal h3 {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    margin-bottom: 0;
+    margin-top: 15px;
+    color: #bbb;
+}
+
+#message-box {
+    min-height: 40px;
+    margin-top: 30px;
+    color: #ccc;
+    font-size: 15px;
+    font-style: italic;
+    opacity: 0;
+    transition: opacity .5s ease;
+}
+
+#message-box.show { opacity: 1; }
+
+.note {
+    margin-top: 40px;
+    padding: 35px 15px;
+    border-top: 1px solid #292929;
+    border-bottom: 1px solid #292929;
+}
+
+.note p {
+    color: #999;
+    font-size: 14px;
+    line-height: 2;
+}
+
+button {
+    font-family: Arial, sans-serif;
+    margin: 4px;
+    background: #eee;
+    color: #111;
+    border: none;
+    padding: 13px 20px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    font-size: 10px;
+    transition: all .3s ease;
+}
+
+button:hover {
+    background: #ccc;
+    transform: scale(1.02);
+}
+
+button.dark {
+    background: #222;
+    color: #ddd;
+    border: 1px solid #444;
+}
+
+button.dark:hover { background: #333; }
+
+input, textarea {
+    background: #111;
+    color: white;
+    border: 1px solid #333;
+    padding: 13px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    outline: none;
+    width: 100%;
+    margin: 5px 0;
+}
+
+input:focus, textarea:focus { border-color: #777; }
+
+.panel {
+    background: #111;
+    border: 1px solid #292929;
+    padding: 25px;
+    margin-top: 15px;
+}
+
+.small-text {
+    color: #777;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.result {
+    color: #bbb;
+    font-size: 13px;
+    min-height: 25px;
+    margin-top: 18px;
+    line-height: 1.8;
+}
+
+.pet-face {
+    font-size: 85px;
+    margin: 15px;
+    filter: grayscale(1);
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    50% { transform: translateY(-8px); }
+}
+
+.pet-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,.88);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.pet-overlay.open { display: flex; }
+
+.pet-room {
+    background: #111;
+    border: 1px solid #444;
+    width: 100%;
+    max-width: 420px;
+    padding: 30px 20px;
+    position: relative;
+    animation: pop .3s ease;
+}
+
+@keyframes pop {
+    from { transform: scale(.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.close-pet {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #222;
+    color: white;
+}
+
+.pet-stage {
+    background: #191919;
+    border: 1px solid #333;
+    height: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.pet-character {
+    font-size: 85px;
+    transition: .3s;
+    cursor: pointer;
+}
+
+.pet-character.playing {
+    animation: bounce .5s infinite alternate;
+}
+
+.pet-character.petting {
+    animation: petting .7s ease;
+}
+
+.pet-character.flying {
+    animation: flying 1s ease-in-out;
+}
+
+@keyframes bounce {
+    to { transform: translateY(-17px) rotate(8deg); }
+}
+
+@keyframes petting {
+    50% { transform: rotate(-12deg) scale(1.15); }
+}
+
+@keyframes flying {
+    25% { transform: translate(35px,-25px) rotate(15deg); }
+    50% { transform: translate(-35px,-35px) rotate(-15deg); }
+    100% { transform: translate(0,0); }
+}
+
+.pet-response {
+    color: #bbb;
+    font-size: 12px;
+    min-height: 25px;
+    margin-top: 15px;
+}
+
+.pet-actions {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 5px;
+}
+
+.pet-actions button {
+    padding: 13px 3px;
+    font-size: 9px;
+}
+
+.pet-stats {
+    display: flex;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.stat { flex: 1; text-align: left; }
+
+.stat span {
+    color: #888;
+    font: 9px Arial;
+    letter-spacing: 1px;
+}
+
+.meter {
+    height: 4px;
+    background: #333;
+    margin-top: 8px;
+}
+
+.meter div {
+    height: 100%;
+    background: #ddd;
+    transition: .3s;
+}
+
+.mood-options {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 8px;
+}
+
+.mood-options button {
+    background: #171717;
+    color: #ddd;
+    border: 1px solid #333;
+    padding: 17px 5px;
+}
+
+.music-player {
+    background: #171717;
+    padding: 25px;
+    border: 1px solid #333;
+}
+
+.music-icon {
+    font-size: 45px;
+    color: #bbb;
+    margin: 10px;
+}
+
+.music-title { font-size: 17px; }
+
+#playlist {
+    text-align: left;
+    margin-top: 15px;
+}
+
+.track {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #333;
+    padding: 12px 5px;
+    color: #bbb;
+    font-size: 11px;
+    gap: 8px;
+}
+
+.track button { margin: 0; }
+
+.game-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.ttt {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 5px;
+    max-width: 220px;
+    margin: 15px auto;
+}
+
+.ttt button {
+    height: 65px;
+    font-size: 24px;
+    background: #1b1b1b;
+    color: white;
+    border: 1px solid #333;
+    margin: 0;
+}
+
+.memory {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 6px;
+    max-width: 250px;
+    margin: 15px auto;
+}
+
+.memory button {
+    aspect-ratio: 1;
+    margin: 0;
+    font-size: 19px;
+    background: #202020;
+    color: white;
+}
+
+#sky {
+    width: 100%;
+    height: 280px;
+    background: #050505;
+    border: 1px solid #292929;
+    position: relative;
+    overflow: hidden;
+    cursor: crosshair;
+}
+
+.star {
+    position: absolute;
+    color: white;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: .2; }
+    to { opacity: 1; }
+}
+
+#surprise {
+    color: #ddd;
+    margin-top: 0;
+    font-size: 15px;
+    line-height: 2;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: all .8s ease;
+}
+
+#surprise.show {
+    margin-top: 25px;
+    max-height: 200px;
+    opacity: 1;
+}
+
+/* ENVELOPE AT END */
+.envelope-box {
+    max-width: 360px;
+    margin: 18px auto 0;
+    background: #111;
+    border: 1px solid #292929;
+    padding: 28px 20px;
+    cursor: pointer;
+    transition: all .3s ease;
+}
+
+.envelope-box:hover {
+    border-color: #555;
+    background: #161616;
+}
+
+.envelope-icon {
+    font-size: 46px;
+    filter: grayscale(1);
+    transition: transform .4s ease;
+}
+
+.envelope-box.open .envelope-icon {
+    transform: scale(1.12);
+}
+
+.envelope-letter {
+    display: none;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #262626;
+    animation: pop .35s ease;
+}
+
+.envelope-box.open .envelope-letter {
+    display: block;
+}
+
+.envelope-question {
+    font-size: 20px;
+    color: #eee;
+    margin-bottom: 16px;
+}
+
+.envelope-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.envelope-reply {
+    margin-top: 16px;
+    font-size: 14px;
+    color: #ddd;
+    line-height: 1.9;
+    min-height: 24px;
+}
+
+footer {
+    font-family: Arial, sans-serif;
+    color: #555;
+    font-size: 10px;
+    margin-top: 60px;
+    letter-spacing: 3px;
+    line-height: 2.5;
+}
+
+.signature {
+    display: block;
+    color: #aaa;
+    margin-top: 5px;
+}
+
+@media(max-width:450px) {
+    body { padding: 35px 14px; }
+    .animals { gap: 7px; }
+    .animal { padding: 20px 3px; }
+    .symbol { font-size: 35px; }
+    .game-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="subtitle">A place of your own</div>
+
+<h1>A Little World</h1>
+
+<div class="description">
+three little creatures, one little universe.
+</div>
+
+<!-- HOME ANIMALS -->
+
+<div class="animals">
+
+<div class="animal" onclick="showMessage(this,'The little bunny says hello.')">
+<div class="symbol">🐇</div>
+<h3>BUNNY</h3>
+</div>
+
+<div class="animal" onclick="showMessage(this,'The little cat is watching over you.')">
+<div class="symbol">🐈‍⬛</div>
+<h3>CAT</h3>
+</div>
+
+<div class="animal" onclick="showMessage(this,'A tiny bat flying just for you.')">
+<div class="symbol">🦇</div>
+<h3>BAT</h3>
+</div>
+
+</div>
+
+<div id="message-box"></div>
+
+<!-- SURPRISE -->
+
+<div class="note">
+<p>
+Some little things deserve<br>
+their own little world.
+</p>
+
+<button id="reveal-btn" onclick="reveal()">
+OPEN YOUR SURPRISE
+</button>
+
+<div id="surprise">
+I made this little place for you.<br>
+I hope it makes you smile.
+</div>
+</div>
+
+<!-- VIRTUAL PET -->
+
+<section class="section" id="pet">
+
+<div class="subtitle">01 — YOUR LITTLE FRIEND</div>
+<h2>Your Virtual <em>Pet.</em></h2>
+<p class="section-desc">pick your little companion.</p>
+
+<div class="animals">
+
+<div class="animal" onclick="openPet('🐇','Bunny')">
+<div class="symbol">🐇</div>
+<h3>BUNNY</h3>
+</div>
+
+<div class="animal" onclick="openPet('🐈‍⬛','Kitty')">
+<div class="symbol">🐈‍⬛</div>
+<h3>KITTY</h3>
+</div>
+
+<div class="animal" onclick="openPet('🦇','Bat')">
+<div class="symbol">🦇</div>
+<h3>BAT</h3>
+</div>
+
+</div>
+
+<div class="panel">
+<p class="small-text">YOUR LITTLE COMPANION</p>
+<div class="pet-face" id="petFace">🐇</div>
+<h3 id="petNameDisplay">Little Bunny</h3>
+
+<input id="petNameInput" placeholder="Give your pet a name...">
+
+<button onclick="savePetName()">SAVE NAME</button>
+<button class="dark" onclick="openPet(pet.emoji,pet.type)">
+OPEN PET ROOM ↗
+</button>
+</div>
+
+</section>
+
+<!-- PET ROOM -->
+
+<div class="pet-overlay" id="petOverlay">
+
+<div class="pet-room">
+
+<button class="close-pet" onclick="closePet()">✕</button>
+
+<div class="subtitle">YOUR LITTLE COMPANION</div>
+<h2 id="roomName">Little Bunny</h2>
+
+<div class="pet-stage">
+
+<div class="pet-character" id="petCharacter"
+onclick="petAction('pet')">🐇</div>
+
+<div class="pet-response" id="petResponse">
+Your little friend is waiting for you.
+</div>
+
+</div>
+
+<div class="pet-actions">
+<button onclick="petAction('pet')">♡ PET</button>
+<button onclick="petAction('feed')">♡ FEED</button>
+<button onclick="petAction('play')">♡ PLAY</button>
+</div>
+
+<div class="pet-stats">
+
+<div class="stat">
+<span>HAPPINESS</span>
+<div class="meter">
+<div id="happyBar" style="width:80%"></div>
+</div>
+</div>
+
+<div class="stat">
+<span>ENERGY</span>
+<div class="meter">
+<div id="energyBar" style="width:70%"></div>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+
+<!-- MOOD -->
+
+<section class="section">
+
+<div class="subtitle">02 — A LITTLE CHECK-IN</div>
+<h2>How are you <em>today?</em></h2>
+<p class="section-desc">so, what's the mood?</p>
+
+<div class="panel">
+
+<div class="mood-options">
+<button onclick="mood('good')">✦ GOOD</button>
+<button onclick="mood('bored')">☾ BORED</button>
+<button onclick="mood('tired')">〰 TIRED</button>
+<button onclick="mood('bad')">♡ BAD</button>
+</div>
+
+<div class="result" id="moodResult">
+so, what's the mood?
+</div>
+
+</div>
+</section>
+
+<!-- MUSIC ROOM -->
+
+<section class="section">
+
+<div class="subtitle">03 — YOUR SOUNDTRACK</div>
+<h2>Music <em>Room.</em></h2>
+<p class="section-desc">your music, your little space.</p>
+
+<div class="music-player">
+
+<div class="music-icon">♫</div>
+
+<div class="music-title" id="songTitle">
+Nothing playing yet.
+</div>
+
+<p class="small-text" id="songStatus">
+Choose a song to start.
+</p>
+
+<audio id="audio" controls style="width:100%;margin-top:15px"></audio>
+
+<div>
+<button class="dark" onclick="prevSong()">PREVIOUS</button>
+<button onclick="toggleMusic()">PLAY / PAUSE</button>
+<button class="dark" onclick="nextSong()">NEXT</button>
+</div>
+
+<p class="small-text">ADD MUSIC FROM YOUR DEVICE</p>
+<input type="file" id="musicFile" accept="audio/*" multiple>
+
+<p class="small-text">OR ADD A DIRECT AUDIO LINK</p>
+<input id="musicUrl" placeholder="Paste an audio URL...">
+<button onclick="addMusicUrl()">ADD SONG</button>
+
+<p class="small-text">SEARCH FOR MUSIC</p>
+<input id="musicSearch" placeholder="Song or artist name...">
+<button class="dark" onclick="searchMusic('youtube')">YOUTUBE</button>
+<button class="dark" onclick="searchMusic('spotify')">SPOTIFY</button>
+
+<div id="playlist"></div>
+
+</div>
+</section>
+
+<!-- ARCADE -->
+
+<section class="section">
+
+<div class="subtitle">04 — LET'S PLAY</div>
+<h2>Little <em>Arcade.</em></h2>
+
+<div class="game-grid">
+
+<div class="panel">
+<h3>TIC TAC TOE</h3>
+<p class="small-text">YOU ARE X — BOT IS O</p>
+
+<div class="ttt" id="ttt"></div>
+
+<div class="result" id="tttResult">YOUR TURN — X</div>
+
+<button class="dark" onclick="resetTTT()">RESTART</button>
+</div>
+
+<div class="panel">
+<h3>MEMORY MATCH</h3>
+
+<div class="memory" id="memory"></div>
+
+<div class="result" id="memoryResult">
+Find the matching pairs.
+</div>
+
+<button class="dark" onclick="resetMemory()">RESTART</button>
+</div>
+
+</div>
+</section>
+
+<!-- NIGHT SKY — ORIGINAL VERSION -->
+
+<section class="section">
+
+<div class="subtitle">06 — LOOK UP</div>
+<h2>Night <em>Sky.</em></h2>
+<p class="section-desc">tap anywhere to make a star.</p>
+
+<div id="sky" onclick="addStar(event)"></div>
+
+<div class="result" id="skyMessage">
+A little universe just for you.
+</div>
+
+<button class="dark" onclick="moreStars()">
+MAKE A WISH ✦
+</button>
+
+</section>
+
+<!-- FINAL ENVELOPE -->
+
+<section class="section">
+
+<div class="subtitle">ONE LAST THING</div>
+<h2>A Sealed <em>Note.</em></h2>
+<p class="section-desc">tap the envelope to open.</p>
+
+<div class="envelope-box" id="envelopeBox" onclick="openEnvelope()">
+    <div class="envelope-icon" id="envelopeIcon">✉️</div>
+    <p class="small-text" id="envelopeHint">OPEN ENVELOPE</p>
+
+    <div class="envelope-letter" id="envelopeLetter" onclick="event.stopPropagation()">
+        <div class="envelope-question">تحبني ؟</div>
+        <div class="envelope-actions">
+            <button onclick="answerLove('yes')">أيوا</button>
+            <button class="dark" onclick="answerLove('no')">لا</button>
+        </div>
+        <div class="envelope-reply" id="envelopeReply"></div>
+    </div>
+</div>
+
+</section>
+
+<footer>
+MADE JUST FOR YOU · 2026
+<span class="signature">EDITED BY YOUR KITTY SULTAN · 2026</span>
+</footer>
+
+</div>
+
+<script>
+
+// ORIGINAL HOME ANIMALS
+
+function showMessage(element, message) {
+    document.querySelectorAll('#message-box')
+        .forEach(el => el.classList.remove('show'));
+
+    document.querySelectorAll('.container > .animals .animal')
+        .forEach(el => el.classList.remove('active'));
+
+    element.classList.add('active');
+
+    const box = document.getElementById('message-box');
+    box.classList.remove('show');
+
+    setTimeout(() => {
+        box.textContent = message;
+        box.classList.add('show');
+    }, 200);
+}
+
+function reveal() {
+    document.getElementById('surprise').classList.toggle('show');
+}
+
+// VIRTUAL PET
+
+let pet = {
+    emoji: '🐇',
+    type: 'Bunny',
+    name: 'Little Bunny',
+    happy: 80,
+    energy: 70
+};
+
+function openPet(emoji, type) {
+    pet.emoji = emoji;
+    pet.type = type;
+
+    updatePet();
+
+    document.getElementById('petOverlay').classList.add('open');
+    document.getElementById('petResponse').textContent =
+        pet.name + ' is happy to see you.';
+}
+
+function closePet() {
+    document.getElementById('petOverlay').classList.remove('open');
+}
+
+function savePetName() {
+    const name = document.getElementById('petNameInput').value.trim();
+
+    if(name) pet.name = name;
+
+    updatePet();
+}
+
+function updatePet() {
+    document.getElementById('petFace').textContent = pet.emoji;
+    document.getElementById('petNameDisplay').textContent = pet.name;
+    document.getElementById('roomName').textContent = pet.name;
+    document.getElementById('petCharacter').textContent = pet.emoji;
+
+    document.getElementById('happyBar').style.width = pet.happy + '%';
+    document.getElementById('energyBar').style.width = pet.energy + '%';
+
+    localStorage.setItem('petData', JSON.stringify(pet));
+}
+
+function petAction(action) {
+    const character = document.getElementById('petCharacter');
+    const response = document.getElementById('petResponse');
+
+    character.classList.remove('playing','petting','flying');
+
+    void character.offsetWidth;
+
+    if(action === 'pet') {
+        character.classList.add('petting');
+        pet.happy = Math.min(100,pet.happy + 8);
+
+        const messages = {
+            Bunny: 'The bunny wiggles its nose. ♡',
+            Kitty: 'Purr... your kitty loves head scratches.',
+            Bat: 'Your little bat flaps its wings happily.'
+        };
+
+        response.textContent = messages[pet.type];
+    }
+
+    if(action === 'feed') {
+        pet.happy = Math.min(100,pet.happy + 12);
+        pet.energy = Math.min(100,pet.energy + 15);
+
+        const foods = {
+            Bunny: '🥕',
+            Kitty: '🐟',
+            Bat: '🍎'
+        };
+
+        character.textContent = foods[pet.type];
+
+        const messages = {
+            Bunny: 'Munch munch! The bunny loves its carrot.',
+            Kitty: 'Yum! Your kitty enjoyed its food.',
+            Bat: 'Your bat caught a little fruit!'
+        };
+
+        response.textContent = messages[pet.type];
+
+        setTimeout(() => {
+            character.textContent = pet.emoji;
+        },1000);
+    }
+
+    if(action === 'play') {
+        pet.happy = Math.min(100,pet.happy + 15);
+        pet.energy = Math.max(0,pet.energy - 10);
+
+        character.classList.add(
+            pet.type === 'Bat' ? 'flying' : 'playing'
+        );
+
+        const messages = {
+            Bunny: 'The bunny is hopping around!',
+            Kitty: 'Your kitty is chasing a little toy!',
+            Bat: 'Your bat is flying around the room!'
+        };
+
+        response.textContent = messages[pet.type];
+    }
+
+    updatePet();
+}
+
+const savedPet = JSON.parse(localStorage.getItem('petData') || 'null');
+
+if(savedPet) {
+    pet = savedPet;
+    updatePet();
+}
+
+// MOOD
+
+function mood(type) {
+    const messages = {
+        good: 'okayyy, someone is having a good day.',
+        bored: 'go find something to do, silly.',
+        tired: 'sleep. seriously.',
+        bad: 'who do I need to fight?'
+    };
+
+    document.getElementById('moodResult').textContent =
+        messages[type];
+}
+
+// MUSIC ROOM
+
+let songs = [];
+let songIndex = -1;
+
+const audio = document.getElementById('audio');
+
+function addSong(name, url) {
+    songs.push({name, url});
+    renderPlaylist();
+
+    if(songIndex === -1) playSong(0);
+}
+
+document.getElementById('musicFile').addEventListener('change', function() {
+    [...this.files].forEach(file => {
+        addSong(file.name, URL.createObjectURL(file));
+    });
+
+    this.value = '';
+});
+
+function addMusicUrl() {
+    const url = document.getElementById('musicUrl').value.trim();
+
+    if(!url) return;
+
+    addSong('Audio link', url);
+    document.getElementById('musicUrl').value = '';
+}
+
+function playSong(index) {
+    if(index < 0 || index >= songs.length) return;
+
+    songIndex = index;
+    audio.src = songs[index].url;
+
+    audio.play().then(() => {
+        document.getElementById('songTitle').textContent = songs[index].name;
+        document.getElementById('songStatus').textContent = 'Now playing.';
+    }).catch(() => {
+        document.getElementById('songStatus').textContent =
+            'Could not play this audio. Try another file.';
+    });
+
+    renderPlaylist();
+}
+
+function toggleMusic() {
+    if(songIndex === -1) {
+        if(songs.length) playSong(0);
+        return;
+    }
+
+    if(audio.paused) audio.play();
+    else audio.pause();
+}
+
+function nextSong() {
+    if(songs.length) playSong((songIndex + 1) % songs.length);
+}
+
+function prevSong() {
+    if(songs.length) playSong((songIndex - 1 + songs.length) % songs.length);
+}
+
+audio.addEventListener('ended', nextSong);
+
+function renderPlaylist() {
+    const list = document.getElementById('playlist');
+    list.innerHTML = '';
+
+    songs.forEach((song,i) => {
+        const row = document.createElement('div');
+        row.className = 'track';
+
+        const name = document.createElement('span');
+        name.textContent = song.name;
+
+        const play = document.createElement('button');
+        play.textContent = 'PLAY';
+        play.onclick = () => playSong(i);
+
+        row.append(name,play);
+        list.appendChild(row);
+    });
+}
+
+function searchMusic(platform) {
+    const query = document.getElementById('musicSearch').value.trim();
+
+    if(!query) return;
+
+    const url = platform === 'youtube'
+        ? 'https://www.youtube.com/results?search_query='
+        : 'https://open.spotify.com/search/';
+
+    window.open(url + encodeURIComponent(query),'_blank');
+}
+
+// TIC TAC TOE VS BOT
+
+let cells = Array(9).fill('');
+let gameOver = false;
+let botThinking = false;
+
+const winLines = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+];
+
+function getWinner(board) {
+    for(const line of winLines) {
+        const [a,b,c] = line;
+
+        if(board[a] && board[a] === board[b] &&
+           board[b] === board[c]) return board[a];
+    }
+
+    if(board.every(Boolean)) return 'DRAW';
+
+    return null;
+}
+
+function renderTTT() {
+    const board = document.getElementById('ttt');
+    board.innerHTML = '';
+
+    cells.forEach((value,i) => {
+        const btn = document.createElement('button');
+        btn.textContent = value;
+        btn.onclick = () => humanMove(i);
+        board.appendChild(btn);
+    });
+}
+
+function humanMove(index) {
+    if(cells[index] || gameOver || botThinking) return;
+
+    cells[index] = 'X';
+
+    if(checkGameEnd()) return;
+
+    botThinking = true;
+
+    document.getElementById('tttResult').textContent =
+        'BOT IS THINKING...';
+
+    renderTTT();
+
+    setTimeout(botMove,500);
+}
+
+function botMove() {
+    const move = findBestMove();
+
+    if(move !== -1) cells[move] = 'O';
+
+    botThinking = false;
+
+    if(!checkGameEnd()) {
+        document.getElementById('tttResult').textContent =
+            'YOUR TURN — X';
+    }
+
+    renderTTT();
+}
+
+function findBestMove() {
+
+    // BOT WIN
+    for(let i=0;i<9;i++) {
+        if(!cells[i]) {
+            cells[i] = 'O';
+
+            if(getWinner(cells) === 'O') {
+                cells[i] = '';
+                return i;
+            }
+
+            cells[i] = '';
+        }
+    }
+
+    // BLOCK PLAYER
+    for(let i=0;i<9;i++) {
+        if(!cells[i]) {
+            cells[i] = 'X';
+
+            if(getWinner(cells) === 'X') {
+                cells[i] = '';
+                return i;
+            }
+
+            cells[i] = '';
+        }
+    }
+
+    // CENTER
+    if(!cells[4]) return 4;
+
+    // CORNERS
+    const corners = [0,2,6,8].filter(i => !cells[i]);
+
+    if(corners.length) {
+        return corners[Math.floor(Math.random()*corners.length)];
+    }
+
+    const available = cells
+        .map((v,i) => v ? -1 : i)
+        .filter(i => i !== -1);
+
+    return available.length
+        ? available[Math.floor(Math.random()*available.length)]
+        : -1;
+}
+
+function checkGameEnd() {
+    const winner = getWinner(cells);
+
+    if(!winner) return false;
+
+    gameOver = true;
+
+    const messages = {
+        X: 'YOU WIN! NICE ONE.',
+        O: 'BOT WINS. RUN IT BACK?',
+        DRAW: 'IT IS A DRAW.'
+    };
+
+    document.getElementById('tttResult').textContent =
+        messages[winner];
+
+    return true;
+}
+
+function resetTTT() {
+    cells = Array(9).fill('');
+    gameOver = false;
+    botThinking = false;
+
+    document.getElementById('tttResult').textContent =
+        'YOUR TURN — X';
+
+    renderTTT();
+}
+
+resetTTT();
+
+// MEMORY MATCH
+
+const symbols = ['☾','✦','♡','☁','☻','♢'];
+
+let memoryCards = [];
+let flipped = [];
+let locked = false;
+let matches = 0;
+
+function resetMemory() {
+    memoryCards = [...symbols,...symbols]
+        .sort(() => Math.random() - .5);
+
+    flipped = [];
+    locked = false;
+    matches = 0;
+
+    document.getElementById('memoryResult').textContent =
+        'Find the matching pairs.';
+
+    renderMemory();
+}
+
+function renderMemory() {
+    const board = document.getElementById('memory');
+    board.innerHTML = '';
+
+    memoryCards.forEach((symbol,i) => {
+        const btn = document.createElement('button');
+
+        btn.textContent =
+            flipped.includes(i) || symbol === null
+            ? (symbol || '✓') : '?';
+
+        btn.onclick = () => {
+            if(locked || flipped.includes(i) ||
+               memoryCards[i] === null) return;
+
+            flipped.push(i);
+            renderMemory();
+
+            if(flipped.length === 2) {
+                locked = true;
+
+                const [a,b] = flipped;
+
+                if(memoryCards[a] === memoryCards[b]) {
+                    memoryCards[a] = null;
+                    memoryCards[b] = null;
+
+                    matches++;
+                    flipped = [];
+                    locked = false;
+
+                    document.getElementById('memoryResult').textContent =
+                        matches === 6
+                        ? 'You found every pair!'
+                        : 'Nice match!';
+
+                    renderMemory();
+
+                } else {
+                    setTimeout(() => {
+                        flipped = [];
+                        locked = false;
+                        renderMemory();
+                    },800);
+                }
+            }
+        };
+
+        board.appendChild(btn);
+    });
+}
+
+resetMemory();
+
+// NIGHT SKY — ORIGINAL JAVASCRIPT
+
+function addStar(event) {
+    const sky = document.getElementById('sky');
+    const rect = sky.getBoundingClientRect();
+
+    const star = document.createElement('span');
+    star.className = 'star';
+    star.textContent = '✦';
+
+    star.style.left = (event.clientX - rect.left) + 'px';
+    star.style.top = (event.clientY - rect.top) + 'px';
+    star.style.fontSize = (10 + Math.random() * 12) + 'px';
+
+    sky.appendChild(star);
+
+    document.getElementById('skyMessage').textContent =
+        'You just added a little star to your universe.';
+}
+
+function moreStars() {
+    const sky = document.getElementById('sky');
+
+    for(let i=0;i<12;i++) {
+        const star = document.createElement('span');
+        star.className = 'star';
+        star.textContent = '✦';
+        star.style.left = Math.random() * 95 + '%';
+        star.style.top = Math.random() * 90 + '%';
+        sky.appendChild(star);
+    }
+
+    document.getElementById('skyMessage').textContent =
+        'Make a wish. The sky is listening.';
+}
+
+// FINAL ENVELOPE
+
+function openEnvelope() {
+    const box = document.getElementById('envelopeBox');
+    const icon = document.getElementById('envelopeIcon');
+    const hint = document.getElementById('envelopeHint');
+
+    box.classList.add('open');
+    icon.textContent = '💌';
+    hint.textContent = 'OPENED';
+}
+
+function answerLove(choice) {
+    const reply = document.getElementById('envelopeReply');
+
+    if(choice === 'no') {
+        reply.textContent = 'مافيه ماتحبني ياكلب ارجع اختيار';
+        return;
+    }
+
+    reply.textContent = 'حتى انا احبك ياغلى شي بدنياي مجودي';
+}
+
+</script>
+
+</body>
+</html>
