@@ -359,6 +359,58 @@ input:focus, textarea:focus { border-color: #777; }
 
 .track button { margin: 0; }
 
+/* GUITAR CORNER */
+.guitar-stage {
+    background: #151515;
+    border: 1px solid #292929;
+    padding: 22px 15px;
+    margin-bottom: 18px;
+}
+
+.guitar-performer {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 56px;
+    filter: grayscale(1);
+    transition: transform .25s ease;
+}
+
+.guitar-performer.strumming {
+    animation: strumShake .26s ease-in-out 2;
+}
+
+@keyframes strumShake {
+    0% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-9deg) scale(1.08); }
+    50% { transform: rotate(9deg) scale(1.12); }
+    75% { transform: rotate(-6deg) scale(1.06); }
+    100% { transform: rotate(0deg) scale(1); }
+}
+
+.guitar-strings {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.guitar-strings button {
+    margin: 0;
+    padding: 16px 4px;
+    background: #1b1b1b;
+    color: #eee;
+    border: 1px solid #3a3a3a;
+    font-size: 11px;
+}
+
+.guitar-strings button:hover,
+.guitar-strings button.active-string {
+    background: #eee;
+    color: #111;
+    border-color: #eee;
+}
+
 .game-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -515,6 +567,7 @@ footer {
     .animal { padding: 20px 3px; }
     .symbol { font-size: 35px; }
     .game-grid { grid-template-columns: 1fr; }
+    .guitar-strings { grid-template-columns: repeat(3, 1fr); }
 }
 </style>
 </head>
@@ -731,6 +784,40 @@ Choose a song to start.
 </div>
 </section>
 
+<!-- GUITAR CORNER -->
+
+<section class="section" id="guitar">
+
+<div class="subtitle">03.5 — LIVE ACOUSTIC</div>
+<h2>Guitar <em>Corner.</em></h2>
+<p class="section-desc">tap a string or let your little friend play.</p>
+
+<div class="panel">
+<div class="guitar-stage">
+<div class="guitar-performer" id="guitarPerformer">
+<span id="guitarPetEmoji">🐇</span>
+<span>🎸</span>
+</div>
+<div class="result" id="guitarStatus">Ready to play a note.</div>
+</div>
+
+<div class="guitar-strings">
+<button id="str-E2" onclick="strumString(82.41, 'E2', this)">E2</button>
+<button id="str-A2" onclick="strumString(110.00, 'A2', this)">A2</button>
+<button id="str-D3" onclick="strumString(146.83, 'D3', this)">D3</button>
+<button id="str-G3" onclick="strumString(196.00, 'G3', this)">G3</button>
+<button id="str-B3" onclick="strumString(246.94, 'B3', this)">B3</button>
+<button id="str-E4" onclick="strumString(329.63, 'E4', this)">E4</button>
+</div>
+
+<div>
+<button onclick="autoPlayGuitar()">AUTO PLAY MELODY</button>
+<button class="dark" onclick="stopGuitarMelody()">STOP</button>
+</div>
+</div>
+
+</section>
+
 <!-- ARCADE -->
 
 <section class="section">
@@ -881,6 +968,7 @@ function updatePet() {
     document.getElementById('petNameDisplay').textContent = pet.name;
     document.getElementById('roomName').textContent = pet.name;
     document.getElementById('petCharacter').textContent = pet.emoji;
+    document.getElementById('guitarPetEmoji').textContent = pet.emoji;
 
     document.getElementById('happyBar').style.width = pet.happy + '%';
     document.getElementById('energyBar').style.width = pet.energy + '%';
@@ -1075,6 +1163,101 @@ function searchMusic(platform) {
     window.open(url + encodeURIComponent(query),'_blank');
 }
 
+// GUITAR CORNER (WEB AUDIO SYNTH)
+
+let audioCtx = null;
+let guitarTimers = [];
+
+function getAudioContext() {
+    if(!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+    }
+    if(audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    return audioCtx;
+}
+
+function strumString(freq, noteName, btnEl) {
+    const ctx = getAudioContext();
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const subOsc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(freq * 2, now);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(freq * 5, now);
+    filter.frequency.exponentialRampToValueAtTime(freq * 1.4, now + 1.1);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
+
+    osc.connect(filter);
+    subOsc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    subOsc.start(now);
+    osc.stop(now + 1.4);
+    subOsc.stop(now + 1.4);
+
+    const performer = document.getElementById('guitarPerformer');
+    performer.classList.remove('strumming');
+    void performer.offsetWidth;
+    performer.classList.add('strumming');
+
+    if(btnEl) {
+        btnEl.classList.add('active-string');
+        setTimeout(() => btnEl.classList.remove('active-string'), 240);
+    }
+
+    document.getElementById('guitarStatus').textContent =
+        pet.name + ' strummed ' + noteName + ' 🎸';
+}
+
+function stopGuitarMelody() {
+    guitarTimers.forEach(id => clearTimeout(id));
+    guitarTimers = [];
+    document.getElementById('guitarStatus').textContent = 'Stopped.';
+}
+
+function autoPlayGuitar() {
+    stopGuitarMelody();
+
+    const melody = [
+        { freq: 146.83, note: 'D3', id: 'str-D3', delay: 0 },
+        { freq: 196.00, note: 'G3', id: 'str-G3', delay: 280 },
+        { freq: 246.94, note: 'B3', id: 'str-B3', delay: 560 },
+        { freq: 329.63, note: 'E4', id: 'str-E4', delay: 840 },
+        { freq: 246.94, note: 'B3', id: 'str-B3', delay: 1180 },
+        { freq: 196.00, note: 'G3', id: 'str-G3', delay: 1460 },
+        { freq: 110.00, note: 'A2', id: 'str-A2', delay: 1780 },
+        { freq: 196.00, note: 'G3', id: 'str-G3', delay: 2080 }
+    ];
+
+    document.getElementById('guitarStatus').textContent =
+        pet.name + ' is playing a little song for you...';
+
+    melody.forEach(step => {
+        const timer = setTimeout(() => {
+            const btn = document.getElementById(step.id);
+            strumString(step.freq, step.note, btn);
+        }, step.delay);
+        guitarTimers.push(timer);
+    });
+}
+
 // TIC TAC TOE VS BOT
 
 let cells = Array(9).fill('');
@@ -1201,7 +1384,7 @@ function checkGameEnd() {
     gameOver = true;
 
     const messages = {
-        X: 'حبيبي القووي ابوسه .',
+        X: 'حبيبيي القووي ابوسه',
         O: 'BOT WINS. RUN IT BACK?',
         DRAW: 'IT IS A DRAW.'
     };
@@ -1282,7 +1465,7 @@ function renderMemory() {
                     document.getElementById('memoryResult').textContent =
                         matches === 6
                         ? 'You found every pair!'
-                        : 'ابوسك يافنان !';
+                        : 'ابوسك يافنان';
 
                     renderMemory();
 
@@ -1354,11 +1537,11 @@ function answerLove(choice) {
     const reply = document.getElementById('envelopeReply');
 
     if(choice === 'no') {
-        reply.textContent = "مافيه ماتحبني ياكلب ارجع اختار';
+        reply.textContent = 'مافيه ماتحبني ياكلب ارجع اختار';
         return;
     }
 
-    reply.textContent = 'حتى انا احبك ياغلى شي بدنياي ';
+    reply.textContent = 'حتى انا احبك ياغلى شي بدنياي';
 }
 
 </script>
