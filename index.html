@@ -46,89 +46,89 @@ h2 em { color: #888; }
 }
 
 .section {
-    margin-top: 75 px;
-    padding-top: 35 px;
-    border-top: 1 px solid #292929;
+    margin-top: 75px;
+    padding-top: 35px;
+    border-top: 1px solid #292929;
 }
 
 .section-desc {
     color: #777;
-    font-size: 12 px;
-    margin-bottom: 25 px;
+    font-size: 12px;
+    margin-bottom: 25px;
 }
 
 .animals {
     display: grid;
-    grid-template-columns: repeat (3, 1 fr);
-    gap: 14 px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
 }
 
 .animal {
     background: #151515;
-    border: 1 px solid #292929;
-    padding: 25 px 8 px;
+    border: 1px solid #292929;
+    padding: 25px 8px;
     cursor: pointer;
-    transition: all .3 s ease;
+    transition: all .3s ease;
 }
 
 .animal:hover, .animal.active {
     background: #242424;
     border-color: #555;
-    transform: translateY (-5 px);
+    transform: translateY(-5px);
 }
 
 .symbol {
-    font-size: 45 px;
-    filter: grayscale (1);
-    transition: .3 s;
+    font-size: 45px;
+    filter: grayscale(1);
+    transition: .3s;
 }
 
 .animal h3 {
     font-family: Arial, sans-serif;
-    font-size: 11 px;
+    font-size: 11px;
     font-weight: 400;
-    letter-spacing: 2 px;
+    letter-spacing: 2px;
     margin-bottom: 0;
-    margin-top: 15 px;
+    margin-top: 15px;
     color: #bbb;
 }
 
 #message-box {
-    min-height: 40 px;
-    margin-top: 30 px;
+    min-height: 40px;
+    margin-top: 30px;
     color: #ccc;
-    font-size: 15 px;
+    font-size: 15px;
     font-style: italic;
     opacity: 0;
-    transition: opacity .5 s ease;
+    transition: opacity .5s ease;
 }
 
 #message-box.show { opacity: 1; }
 
 .note {
-    margin-top: 40 px;
-    padding: 35 px 15 px;
-    border-top: 1 px solid #292929;
-    border-bottom: 1 px solid #292929;
+    margin-top: 40px;
+    padding: 35px 15px;
+    border-top: 1px solid #292929;
+    border-bottom: 1px solid #292929;
 }
 
 .note p {
     color: #999;
-    font-size: 14 px;
+    font-size: 14px;
     line-height: 2;
 }
 
 button {
     font-family: Arial, sans-serif;
-    margin: 4 px;
+    margin: 4px;
     background: #eee;
     color: #111;
     border: none;
-    padding: 13 px 20 px;
+    padding: 13px 20px;
     cursor: pointer;
-    letter-spacing: 1 px;
-    font-size: 10 px;
-    transition: all .3 s ease;
+    letter-spacing: 1px;
+    font-size: 10px;
+    transition: all .3s ease;
 }
 
 button:hover {
@@ -361,6 +361,31 @@ input:focus, textarea:focus { border-color: #777; }
     background: #eee;
     color: #111;
     border-color: #eee;
+}
+
+/* 67 TREND BOT */
+.bot-67-toast {
+    display: none;
+    margin: 14px auto 0;
+    max-width: 320px;
+    background: #181818;
+    border: 1px solid #4a4a4a;
+    padding: 12px 16px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: #f2f2f2;
+    letter-spacing: 1px;
+    animation: pop .25s ease;
+}
+
+.bot-67-toast.show { display: block; }
+
+.bot-67-num {
+    display: inline-block;
+    font-size: 20px;
+    font-weight: 700;
+    margin-right: 6px;
+    animation: strumShake .35s ease-in-out;
 }
 
 /* FARM / ZOO */
@@ -804,6 +829,12 @@ Choose a song to start.
 <div>
 <button onclick="autoPlayGuitar()">AUTO PLAY MELODY</button>
 <button class="dark" onclick="stopGuitarMelody()">STOP</button>
+<button class="dark" onclick="trigger67Bot()">67</button>
+</div>
+
+<div class="bot-67-toast" id="bot67Toast">
+<span class="bot-67-num" id="bot67Num">67</span>
+<span id="bot67Text">🫴 bot says 67</span>
 </div>
 </div>
 
@@ -1285,6 +1316,33 @@ function autoPlayGuitar() {
     });
 }
 
+// 67 TREND BOT
+
+const bot67Lines = [
+    '🫴 67... six sevennn',
+    '67 ✦ ' + pet.name + ' nailed the trend',
+    '67 👀 say it back',
+    '67 🎸 acoustic edition'
+];
+
+function trigger67Bot() {
+    const toast = document.getElementById('bot67Toast');
+    const numEl = document.getElementById('bot67Num');
+    const textEl = document.getElementById('bot67Text');
+
+    numEl.style.animation = 'none';
+    void numEl.offsetWidth;
+    numEl.style.animation = 'strumShake .35s ease-in-out';
+
+    const pick = bot67Lines[Math.floor(Math.random() * bot67Lines.length)];
+    textEl.textContent = pick;
+    toast.classList.add('show');
+
+    try {
+        strumString(246.94, '67', null);
+    } catch (_) {}
+}
+
 // ARCADE — TIC TAC TOE VS BOT
 
 let cells = Array(9).fill('');
@@ -1725,7 +1783,7 @@ function answerLove(choice) {
         return;
     }
 
-    reply.textContent = 'حتى انا احبك ياغلى شي بدنياي';
+    reply.textContent = 'حتى انا احبك ياغلى شي بدنياي ';
 }
 
 </script>
