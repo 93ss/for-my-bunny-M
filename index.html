@@ -454,6 +454,36 @@ input:focus, textarea:focus { border-color: #777; }
 }
 .mini-meter div { height: 100%; background: #ddd; }
 
+/* BEAT TAP (MINI ROCK) */
+.beat-pads {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    max-width: 380px;
+    margin: 16px auto;
+}
+
+.beat-pad {
+    margin: 0;
+    padding: 24px 10px;
+    background: #141414;
+    color: #eeeeee;
+    border: 1px solid #2e2e2e;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.beat-pad.lit {
+    background: #eeeeee;
+    color: #111111;
+    border-color: #eeeeee;
+    transform: scale(1.02);
+}
+
+.beat-pad.miss {
+    border-color: #666666;
+}
+
 .game-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -928,6 +958,33 @@ A little universe just for you.
 <button class="dark" onclick="moreStars()">
 MAKE A WISH ✦
 </button>
+
+</section>
+
+<!-- BEAT TAP (MINI ROCK) -->
+
+<section class="section" id="beat-tap">
+
+<div class="subtitle">07 — TURN OFF YOUR BRAIN</div>
+<h2>Beat <em>Tap.</em></h2>
+<p class="section-desc">4 pads, one rhythm. tap the bot's pattern back.</p>
+
+<div class="panel">
+<div>
+<button onclick="startBeatRound()">START ROUND</button>
+<button class="dark" onclick="replayBeatRound()">REPLAY</button>
+</div>
+
+<div class="beat-pads">
+<button class="beat-pad" id="pad-0" onclick="handleBeatPad(0)">KICK</button>
+<button class="beat-pad" id="pad-1" onclick="handleBeatPad(1)">SNARE</button>
+<button class="beat-pad" id="pad-2" onclick="handleBeatPad(2)">CHORD</button>
+<button class="beat-pad" id="pad-3" onclick="handleBeatPad(3)">BELL</button>
+</div>
+
+<div class="result" id="beatStatus">Press START ROUND to let the bot play a beat.</div>
+<div class="small-text" id="beatRoundInfo">ROUND 0 · BEST 0</div>
+</div>
 
 </section>
 
@@ -1762,6 +1819,136 @@ function moreStars() {
     document.getElementById('skyMessage').textContent =
         'Make a wish. The sky is listening.';
 }
+
+// BEAT TAP (MINI ROCK)
+
+const beatPads = [
+    { name: 'KICK',  freq: 98.00 },
+    { name: 'SNARE', freq: 196.00 },
+    { name: 'CHORD', freq: 293.66 },
+    { name: 'BELL',  freq: 392.00 }
+];
+
+const beatWinLines = [
+    'ياقوي',
+    'احح يافنان ياحبيبي',
+    'ابوسك يابطلي'
+];
+
+let beatPattern = [];
+let beatInputIndex = 0;
+let beatRound = 0;
+let beatBest = Number(localStorage.getItem('beatTapBest') || 0);
+let beatPhase = 'idle'; // 'idle' | 'bot' | 'player'
+let beatTimers = [];
+let beatWinIndex = 0;
+
+function clearBeatTimers() {
+    beatTimers.forEach(id => clearTimeout(id));
+    beatTimers = [];
+}
+
+function updateBeatInfo() {
+    document.getElementById('beatRoundInfo').textContent =
+        'ROUND ' + beatRound + ' · BEST ' + beatBest;
+}
+
+function lightBeatPad(index, duration = 320, isMiss = false) {
+    const pad = document.getElementById('pad-' + index);
+    if(!pad) return;
+
+    pad.classList.remove('lit', 'miss');
+    void pad.offsetWidth;
+    pad.classList.add(isMiss ? 'miss' : 'lit');
+
+    try {
+        strumString(beatPads[index].freq, beatPads[index].name, null);
+    } catch (_) {}
+
+    const t = setTimeout(() => {
+        pad.classList.remove('lit', 'miss');
+    }, duration);
+    beatTimers.push(t);
+}
+
+function playBotBeatPattern() {
+    clearBeatTimers();
+    beatPhase = 'bot';
+    beatInputIndex = 0;
+
+    const gap = Math.max(360, 520 - (beatRound - 1) * 35);
+    document.getElementById('beatStatus').textContent = 'Watch the bot...';
+
+    beatPattern.forEach((padIdx, i) => {
+        const startAt = 450 + i * gap;
+        const t = setTimeout(() => {
+            lightBeatPad(padIdx, 320, false);
+        }, startAt);
+        beatTimers.push(t);
+    });
+
+    const endAt = 450 + beatPattern.length * gap + 120;
+    const endTimer = setTimeout(() => {
+        beatPhase = 'player';
+        document.getElementById('beatStatus').textContent = 'Your turn...';
+    }, endAt);
+    beatTimers.push(endTimer);
+}
+
+function startBeatRound() {
+    clearBeatTimers();
+    beatRound = 1;
+    beatPattern = [
+        Math.floor(Math.random() * 4),
+        Math.floor(Math.random() * 4),
+        Math.floor(Math.random() * 4)
+    ];
+    updateBeatInfo();
+    playBotBeatPattern();
+}
+
+function replayBeatRound() {
+    if(!beatPattern.length) {
+        startBeatRound();
+        return;
+    }
+    playBotBeatPattern();
+}
+
+function handleBeatPad(index) {
+    if(beatPhase !== 'player') return;
+
+    if(index === beatPattern[beatInputIndex]) {
+        lightBeatPad(index, 220, false);
+        beatInputIndex++;
+
+        if(beatInputIndex === beatPattern.length) {
+            beatPhase = 'bot';
+            if(beatRound > beatBest) {
+                beatBest = beatRound;
+                localStorage.setItem('beatTapBest', String(beatBest));
+            }
+
+            const msg = beatWinLines[beatWinIndex % beatWinLines.length];
+            beatWinIndex++;
+            document.getElementById('beatStatus').textContent = msg;
+            updateBeatInfo();
+
+            beatRound++;
+            beatPattern.push(Math.floor(Math.random() * 4));
+            const nextTimer = setTimeout(playBotBeatPattern, 850);
+            beatTimers.push(nextTimer);
+        }
+    } else {
+        beatPhase = 'bot';
+        lightBeatPad(index, 420, true);
+        document.getElementById('beatStatus').textContent = 'Missed it. Watch the bot again.';
+        const retryTimer = setTimeout(playBotBeatPattern, 750);
+        beatTimers.push(retryTimer);
+    }
+}
+
+updateBeatInfo();
 
 // FINAL ENVELOPE
 
