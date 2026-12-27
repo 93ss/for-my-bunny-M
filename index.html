@@ -48,6 +48,31 @@ body.slowdown-mode .ambient-item {
     opacity: 0.25;
 }
 
+body.late-night .ambient-item {
+    opacity: 0.35;
+}
+
+/* TAP PULSE */
+.tap-pulse {
+    position: fixed;
+    pointer-events: none;
+    z-index: 998;
+    font-size: 16px;
+    color: #eee;
+    transform: translate(-50%, -50%);
+    animation: tapFloat .75s ease-out forwards;
+}
+
+@keyframes tapFloat {
+    0% { opacity: .9; transform: translate(-50%, -50%) scale(.8); }
+    100% { opacity: 0; transform: translate(-50%, -140%) scale(1.25); }
+}
+
+body.slowdown-mode .tap-pulse {
+    animation-duration: 1.2s;
+    opacity: .75;
+}
+
 .container { max-width: 750px; margin: auto; position: relative; z-index: 1; }
 
 .subtitle {
@@ -56,6 +81,20 @@ body.slowdown-mode .ambient-item {
     font-size: 10px;
     letter-spacing: 4px;
     text-transform: uppercase;
+}
+
+.title-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.time-badge {
+    font-size: 22px;
+    opacity: .85;
+    filter: grayscale(.25);
+    animation: float 4s ease-in-out infinite;
 }
 
 h1 {
@@ -109,6 +148,44 @@ h2 em { color: #888; }
 
 .birthday-cake.show { display: block; }
 
+.candles-row {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 8px 0 2px;
+    position: relative;
+    z-index: 3;
+}
+
+.candle-btn {
+    background: #161616;
+    border: 1px solid #2e2e2e;
+    color: #f4d68a;
+    padding: 6px 10px;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1;
+    border-radius: 6px;
+    box-shadow: 0 0 12px rgba(244, 214, 138, .22);
+    transition: transform .25s ease, opacity .25s ease, box-shadow .25s ease;
+}
+
+.candle-btn.lit-beat {
+    animation: candleBeat .35s ease;
+}
+
+.candle-btn.blown {
+    opacity: .38;
+    color: #666;
+    box-shadow: none;
+    filter: grayscale(1);
+}
+
+@keyframes candleBeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.22); }
+}
+
 .countdown-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -139,7 +216,11 @@ h2 em { color: #888; }
     margin-top: 4px;
 }
 
-#slowdownBtn {
+.slowdown-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
     position: relative;
     z-index: 3;
 }
@@ -168,6 +249,8 @@ h2 em { color: #888; }
 .decor-item.d4 { top: 46%;  right: -14px; --dur: 4.5s; --delay: -0.7s; }
 .decor-item.d5 { bottom: -12px; left: 14%; --dur: 6s; --delay: -1.8s; }
 .decor-item.d6 { bottom: -14px; right: 14%; --dur: 5.1s; --delay: -2.6s; }
+.decor-item.d7 { top: 18%; left: -16px; --dur: 5.4s; --delay: -1.5s; font-size: 18px; }
+.decor-item.d8 { bottom: 22%; right: -16px; --dur: 4.9s; --delay: -2.2s; font-size: 18px; }
 
 @keyframes decorFloat {
     0%, 100% { transform: translateY(0px) rotate(-4deg); }
@@ -857,7 +940,10 @@ footer {
 
 <div class="subtitle">A place of your own</div>
 
-<h1>A Little World</h1>
+<div class="title-row">
+    <h1>A Little World</h1>
+    <span class="time-badge" id="timeBadge" aria-hidden="true">☾</span>
+</div>
 
 <div class="description">
 three little creatures, one little universe.
@@ -873,10 +959,18 @@ three little creatures, one little universe.
     <span class="decor-item d4">🎈</span>
     <span class="decor-item d5">🍓</span>
     <span class="decor-item d6">♡</span>
+    <span class="decor-item d7">🍰</span>
+    <span class="decor-item d8">✦</span>
 </div>
 <div class="subtitle">EDITED BY SULTAN</div>
 <div class="birthday-cake" id="birthdayCake">🎂</div>
 <div class="slowdown-title" id="slowdownHeadline">My bunny bd</div>
+
+<div class="candles-row" id="candlesRow" aria-label="Candles">
+    <button type="button" class="candle-btn" onclick="toggleCandle(this)">🕯️</button>
+    <button type="button" class="candle-btn" onclick="toggleCandle(this)">🕯️</button>
+    <button type="button" class="candle-btn" onclick="toggleCandle(this)">🕯️</button>
+</div>
 
 <div class="countdown-grid">
 <div class="countdown-cell">
@@ -897,7 +991,10 @@ three little creatures, one little universe.
 </div>
 </div>
 
-<button class="dark" id="slowdownBtn" onclick="toggleSlowdownMode()">SLOW DOWN: OFF</button>
+<div class="slowdown-actions">
+    <button type="button" class="dark" id="slowdownBtn" onclick="toggleSlowdownMode()">SLOW DOWN: OFF</button>
+    <button type="button" class="dark" id="hbdBtn" onclick="playBirthdayMelody()">♪ PLAY HBD</button>
+</div>
 </div>
 
 <!-- TOGETHER COUNTER BOX (SINCE 18 SEP 2026) -->
@@ -1321,6 +1418,23 @@ MADE JUST FOR YOU · 2026
 
 <script>
 
+// TIME-BASED ICON
+(function updateTimeBadge() {
+    const badge = document.getElementById('timeBadge');
+    if (!badge) return;
+
+    function apply() {
+        const h = new Date().getHours();
+        document.body.classList.toggle('late-night', h >= 0 && h < 4);
+        if (h >= 5 && h < 12) badge.textContent = '☀';
+        else if (h >= 12 && h < 17) badge.textContent = '🌤';
+        else if (h >= 17 && h < 20) badge.textContent = '🌇';
+        else badge.textContent = '☾';
+    }
+    apply();
+    setInterval(apply, 60000);
+})();
+
 // AMBIENT FULL-PAGE STARS & RANDOM ELEMENTS
 
 (function initAmbientBg() {
@@ -1349,12 +1463,27 @@ MADE JUST FOR YOU · 2026
     }
 })();
 
+// SUBTLE TAP PULSE ON EMPTY AREAS
+
+document.addEventListener('click', (e) => {
+    if (e.target.closest('button, input, textarea, audio, a, .animal, .farm-card, .envelope-box, #sky, .pet-room, .candle-btn')) return;
+
+    const pulse = document.createElement('span');
+    pulse.className = 'tap-pulse';
+    pulse.textContent = Math.random() > 0.45 ? '♡' : '✦';
+    pulse.style.left = e.clientX + 'px';
+    pulse.style.top = e.clientY + 'px';
+    document.body.appendChild(pulse);
+    setTimeout(() => pulse.remove(), slowdownActive ? 1250 : 800);
+});
+
 // BIRTHDAY SLOWDOWN & COUNTDOWN (Aug 12)
 
 const BIRTHDAY_MONTH = 8;
 const BIRTHDAY_DAY = 12;
 let slowdownActive = false;
 let balloonInterval = null;
+let hbdTimers = [];
 
 function getNextBirthdayTarget() {
     const now = new Date();
@@ -1432,6 +1561,63 @@ function updateBirthdayCountdown() {
     document.getElementById('cdSeconds').textContent = String(seconds).padStart(2, '0');
 }
 
+function toggleCandle(btn) {
+    btn.classList.toggle('blown');
+    btn.classList.remove('lit-beat');
+    void btn.offsetWidth;
+    btn.classList.add('lit-beat');
+}
+
+function relightAllCandles() {
+    document.querySelectorAll('#candlesRow .candle-btn').forEach(btn => {
+        btn.classList.remove('blown');
+    });
+}
+
+function playBirthdayMelody() {
+    hbdTimers.forEach(id => clearTimeout(id));
+    hbdTimers = [];
+    relightAllCandles();
+
+    const notes = [
+        [261.63, 0], [261.63, 300], [293.66, 620], [261.63, 1020], [349.23, 1440], [329.63, 1920],
+        [261.63, 2550], [261.63, 2850], [293.66, 3170], [261.63, 3570], [392.00, 3990], [349.23, 4470],
+        [261.63, 5100], [261.63, 5400], [523.25, 5720], [440.00, 6160], [349.23, 6600], [329.63, 7040], [293.66, 7480],
+        [466.16, 8050], [466.16, 8350], [440.00, 8670], [349.23, 9090], [392.00, 9510], [349.23, 9990]
+    ];
+
+    const candles = [...document.querySelectorAll('#candlesRow .candle-btn')];
+    const factor = slowdownActive ? 1.25 : 1;
+
+    notes.forEach(([freq, delay], idx) => {
+        const t = setTimeout(() => {
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            } catch (_) {}
+
+            const c = candles[idx % candles.length];
+            if (c) {
+                c.classList.remove('blown', 'lit-beat');
+                void c.offsetWidth;
+                c.classList.add('lit-beat');
+            }
+        }, Math.round(delay * factor));
+        hbdTimers.push(t);
+    });
+}
+
 // TOGETHER COUNTER (SINCE 18 SEP 2026)
 
 const TOGETHER_START = new Date(2026, 8, 18, 0, 0, 0);
@@ -1475,7 +1661,7 @@ setInterval(() => {
     const layer = document.getElementById('countdownDecor');
     if (!layer) return;
 
-    const pool = ['🎈', '🎂', '🍓', '♡', '✦'];
+    const pool = ['🎈', '🎂', '🍓', '♡', '✦', '🍰'];
     setInterval(() => {
         const items = layer.querySelectorAll('.decor-item');
         if (!items.length) return;
@@ -2417,7 +2603,31 @@ function handleBeatPad(index) {
 
 updateBeatInfo();
 
-// FINAL ENVELOPE
+// FINAL ENVELOPE + SOFT OPEN SOUND
+
+let envelopeSoundPlayed = false;
+
+function playEnvelopeChime() {
+    if (envelopeSoundPlayed) return;
+    envelopeSoundPlayed = true;
+    try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+        [523.25, 659.25].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.12);
+            gain.gain.setValueAtTime(0.001, now + i * 0.12);
+            gain.gain.linearRampToValueAtTime(0.09, now + i * 0.12 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0006, now + i * 0.12 + 0.55);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.12);
+            osc.stop(now + i * 0.12 + 0.6);
+        });
+    } catch (_) {}
+}
 
 function openEnvelope() {
     const box = document.getElementById('envelopeBox');
@@ -2427,6 +2637,7 @@ function openEnvelope() {
     box.classList.add('open');
     icon.textContent = '💌';
     hint.textContent = 'OPENED';
+    playEnvelopeChime();
 }
 
 function answerLove(choice) {
