@@ -56,7 +56,7 @@ h2 em { color: #888; }
     max-width: 560px;
     transition: all .8s ease;
     position: relative;
-    overflow: hidden;
+    overflow: visible;
 }
 
 .slowdown-title {
@@ -65,6 +65,8 @@ h2 em { color: #888; }
     font-weight: 300;
     color: #eee;
     line-height: 1.7;
+    position: relative;
+    z-index: 3;
 }
 
 .birthday-cake {
@@ -73,6 +75,8 @@ h2 em { color: #888; }
     margin: 10px 0 6px;
     filter: grayscale(.35);
     animation: float 3s ease-in-out infinite;
+    position: relative;
+    z-index: 3;
 }
 
 .birthday-cake.show { display: block; }
@@ -82,6 +86,8 @@ h2 em { color: #888; }
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
     margin: 18px 0 16px;
+    position: relative;
+    z-index: 3;
 }
 
 .countdown-cell {
@@ -103,6 +109,46 @@ h2 em { color: #888; }
     color: #777;
     letter-spacing: 2px;
     margin-top: 4px;
+}
+
+#slowdownBtn {
+    position: relative;
+    z-index: 3;
+}
+
+/* ORBIT / FLOAT DECOR AROUND COUNTDOWN BOX */
+.countdown-decor-layer {
+    position: absolute;
+    inset: -14px;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 2;
+}
+
+.decor-item {
+    position: absolute;
+    font-size: 20px;
+    opacity: 0.78;
+    filter: grayscale(0.2);
+    animation: decorFloat var(--dur, 5s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+.decor-item.d1 { top: -12px; left: 6%;  --dur: 4.8s; --delay: 0s; }
+.decor-item.d2 { top: -16px; right: 8%; --dur: 5.6s; --delay: -1.2s; font-size: 22px; }
+.decor-item.d3 { top: 42%;  left: -14px; --dur: 5.2s; --delay: -2.1s; }
+.decor-item.d4 { top: 46%;  right: -14px; --dur: 4.5s; --delay: -0.7s; }
+.decor-item.d5 { bottom: -12px; left: 14%; --dur: 6s; --delay: -1.8s; }
+.decor-item.d6 { bottom: -14px; right: 14%; --dur: 5.1s; --delay: -2.6s; }
+
+@keyframes decorFloat {
+    0%, 100% { transform: translateY(0px) rotate(-4deg); }
+    50% { transform: translateY(-8px) rotate(5deg); }
+}
+
+body.slowdown-mode .decor-item {
+    animation-duration: 9s;
+    opacity: 0.55;
 }
 
 /* BIRTHDAY BALLOONS */
@@ -720,6 +766,14 @@ three little creatures, one little universe.
 <!-- BIRTHDAY SLOWDOWN BOX -->
 
 <div class="slowdown-box" id="slowdownBox">
+<div class="countdown-decor-layer" id="countdownDecor">
+    <span class="decor-item d1">🎈</span>
+    <span class="decor-item d2">🎂</span>
+    <span class="decor-item d3">🍓</span>
+    <span class="decor-item d4">🎈</span>
+    <span class="decor-item d5">🍓</span>
+    <span class="decor-item d6">♡</span>
+</div>
 <div class="subtitle">EDITED BY SULTAN</div>
 <div class="birthday-cake" id="birthdayCake">🎂</div>
 <div class="slowdown-title" id="slowdownHeadline">My bunny bd</div>
@@ -1230,6 +1284,20 @@ function toggleSlowdownMode() {
 updateBirthdayCountdown();
 setInterval(updateBirthdayCountdown, 1000);
 
+// EXTRA SOFT DECOR PULSE AROUND COUNTDOWN
+(function () {
+    const layer = document.getElementById('countdownDecor');
+    if (!layer) return;
+
+    const pool = ['🎈', '🎂', '🍓', '♡', '✦'];
+    setInterval(() => {
+        const items = layer.querySelectorAll('.decor-item');
+        if (!items.length) return;
+        const pick = items[Math.floor(Math.random() * items.length)];
+        pick.textContent = pool[Math.floor(Math.random() * pool.length)];
+    }, 4500);
+})();
+
 // ORIGINAL HOME ANIMALS
 
 function showMessage(element, message) {
@@ -1355,9 +1423,9 @@ function petAction(action) {
         );
 
         const messages = {
-            Bunny: 'The bunny is hopping around!',
-            Kitty: 'Your kitty is chasing a little toy!',
-            Bat: 'Your bat is flying around the room!'
+            Bunny: 'The bunny(انت ارنبي ) is hopping around!',
+            Kitty: 'Your kitty(انا قطوتك ترا) is chasing a little toy!',
+            Bat: 'Your bat(بعد انا ur bat) is flying around the room!'
         };
 
         response.textContent = messages[pet.type];
@@ -1377,10 +1445,10 @@ if(savedPet) {
 
 function mood(type) {
     const messages = {
-        good: 'okayyy, someone is having a good day.',
-        bored: 'go find something to do, silly.',
-        tired: 'sleep. seriously.',
-        bad: 'who do I need to fight?'
+        good: ' اييه ياشيخ دوم حبيبي.',
+        bored: 'نلعب روبلوككس؟.',
+        tired: ' ريح بحضني لاهنت.',
+        bad: 'من ودك اشلع قلبه'
     };
 
     document.getElementById('moodResult').textContent =
@@ -1685,7 +1753,7 @@ function checkGameEnd() {
 
     const messages = {
         X: 'حبيبيي القووي ابوسه',
-        O: 'BOT WINS. RUN IT BACK?',
+        O: 'البوت فاز ارجع ادعسه ياقوي ',
         DRAW: 'IT IS A DRAW.'
     };
 
@@ -1983,7 +2051,7 @@ function addStar(event) {
     sky.appendChild(star);
 
     document.getElementById('skyMessage').textContent =
-        'You just added a little star to your universe.';
+        'هالنجوم اللي حطيتها كلها ماتجي محلك ياقمري.';
 }
 
 function moreStars() {
@@ -1999,7 +2067,7 @@ function moreStars() {
     }
 
     document.getElementById('skyMessage').textContent =
-        'Make a wish. The sky is listening.';
+        'تمنى اني ارسبن عندك ياحلو.';
 }
 
 // BEAT TAP (MINI ROCK)
@@ -2153,7 +2221,7 @@ function answerLove(choice) {
         return;
     }
 
-    reply.textContent = 'حتى انا احبك ياغلى شي بدنياي';
+    reply.textContent = 'حتى انا احبك ياغلى شي بدنياي ';
 }
 
 </script>
