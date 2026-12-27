@@ -16,9 +16,11 @@ body {
     text-align: center;
     min-height: 100vh;
     padding: 50px 20px;
+    transition: background .8s ease, color .8s ease;
+    overflow-x: hidden;
 }
 
-.container { max-width: 750px; margin: auto; }
+.container { max-width: 750px; margin: auto; position: relative; z-index: 1; }
 
 .subtitle {
     font-family: Arial, sans-serif;
@@ -42,7 +44,116 @@ h2 em { color: #888; }
     color: #888;
     font-size: 14px;
     font-style: italic;
-    margin-bottom: 50px;
+    margin-bottom: 36px;
+}
+
+/* BIRTHDAY SLOWDOWN BOX */
+.slowdown-box {
+    background: #111;
+    border: 1px solid #292929;
+    padding: 24px 20px;
+    margin: 0 auto 44px;
+    max-width: 560px;
+    transition: all .8s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.slowdown-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 300;
+    color: #eee;
+    line-height: 1.7;
+}
+
+.birthday-cake {
+    display: none;
+    font-size: 46px;
+    margin: 10px 0 6px;
+    filter: grayscale(.35);
+    animation: float 3s ease-in-out infinite;
+}
+
+.birthday-cake.show { display: block; }
+
+.countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 18px 0 16px;
+}
+
+.countdown-cell {
+    background: #161616;
+    border: 1px solid #2a2a2a;
+    padding: 12px 6px;
+}
+
+.countdown-num {
+    font-family: Arial, sans-serif;
+    font-size: 22px;
+    color: #f2f2f2;
+    letter-spacing: 1px;
+}
+
+.countdown-label {
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    color: #777;
+    letter-spacing: 2px;
+    margin-top: 4px;
+}
+
+/* BIRTHDAY BALLOONS */
+.balloon-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 999;
+}
+
+.balloon {
+    position: absolute;
+    bottom: -60px;
+    font-size: 32px;
+    opacity: 0.72;
+    filter: grayscale(0.35);
+    animation: floatBalloon linear forwards;
+}
+
+@keyframes floatBalloon {
+    0% { transform: translateY(0) translateX(0) rotate(-6deg); opacity: 0; }
+    15% { opacity: 0.75; }
+    50% { transform: translateY(-55vh) translateX(18px) rotate(6deg); }
+    100% { transform: translateY(-115vh) translateX(-16px) rotate(-4deg); opacity: 0; }
+}
+
+body.slowdown-mode {
+    background: #0d0c0b;
+    color: #dfd9d0;
+}
+
+body.slowdown-mode .panel,
+body.slowdown-mode .animal,
+body.slowdown-mode .slowdown-box,
+body.slowdown-mode .envelope-box,
+body.slowdown-mode .music-player {
+    background: #141312;
+    border-color: #312e2a;
+}
+
+body.slowdown-mode .star,
+body.slowdown-mode .pet-face,
+body.slowdown-mode .guitar-performer {
+    animation-duration: 7s;
+}
+
+body.slowdown-mode button,
+body.slowdown-mode .animal,
+body.slowdown-mode .beat-pad {
+    transition-duration: .8s;
 }
 
 .section {
@@ -363,31 +474,6 @@ input:focus, textarea:focus { border-color: #777; }
     border-color: #eee;
 }
 
-/* 67 TREND BOT */
-.bot-67-toast {
-    display: none;
-    margin: 14px auto 0;
-    max-width: 320px;
-    background: #181818;
-    border: 1px solid #4a4a4a;
-    padding: 12px 16px;
-    font-family: Arial, sans-serif;
-    font-size: 13px;
-    color: #f2f2f2;
-    letter-spacing: 1px;
-    animation: pop .25s ease;
-}
-
-.bot-67-toast.show { display: block; }
-
-.bot-67-num {
-    display: inline-block;
-    font-size: 20px;
-    font-weight: 700;
-    margin-right: 6px;
-    animation: strumShake .35s ease-in-out;
-}
-
 /* FARM / ZOO */
 .farm-bar {
     display: flex;
@@ -480,9 +566,7 @@ input:focus, textarea:focus { border-color: #777; }
     transform: scale(1.02);
 }
 
-.beat-pad.miss {
-    border-color: #666666;
-}
+.beat-pad.miss { border-color: #666666; }
 
 .game-grid {
     display: grid;
@@ -614,11 +698,14 @@ footer {
     .symbol { font-size: 35px; }
     .game-grid { grid-template-columns: 1fr; }
     .guitar-strings { grid-template-columns: repeat(3, 1fr); }
+    .countdown-grid { grid-template-columns: repeat(2, 1fr); }
 }
 </style>
 </head>
 
 <body>
+
+<div class="balloon-layer" id="balloonLayer"></div>
 
 <div class="container">
 
@@ -628,6 +715,35 @@ footer {
 
 <div class="description">
 three little creatures, one little universe.
+</div>
+
+<!-- BIRTHDAY SLOWDOWN BOX -->
+
+<div class="slowdown-box" id="slowdownBox">
+<div class="subtitle">EDITED BY SULTAN</div>
+<div class="birthday-cake" id="birthdayCake">🎂</div>
+<div class="slowdown-title" id="slowdownHeadline">My bunny bd</div>
+
+<div class="countdown-grid">
+<div class="countdown-cell">
+<div class="countdown-num" id="cdDays">00</div>
+<div class="countdown-label">D</div>
+</div>
+<div class="countdown-cell">
+<div class="countdown-num" id="cdHours">00</div>
+<div class="countdown-label">H</div>
+</div>
+<div class="countdown-cell">
+<div class="countdown-num" id="cdMinutes">00</div>
+<div class="countdown-label">M</div>
+</div>
+<div class="countdown-cell">
+<div class="countdown-num" id="cdSeconds">00</div>
+<div class="countdown-label">SEC</div>
+</div>
+</div>
+
+<button class="dark" id="slowdownBtn" onclick="toggleSlowdownMode()">SLOW DOWN: OFF</button>
 </div>
 
 <!-- HOME ANIMALS -->
@@ -859,12 +975,6 @@ Choose a song to start.
 <div>
 <button onclick="autoPlayGuitar()">AUTO PLAY MELODY</button>
 <button class="dark" onclick="stopGuitarMelody()">STOP</button>
-<button class="dark" onclick="trigger67Bot()">67</button>
-</div>
-
-<div class="bot-67-toast" id="bot67Toast">
-<span class="bot-67-num" id="bot67Num">67</span>
-<span id="bot67Text">🫴 bot says 67</span>
 </div>
 </div>
 
@@ -1020,6 +1130,105 @@ MADE JUST FOR YOU · 2026
 </div>
 
 <script>
+
+// BIRTHDAY SLOWDOWN & COUNTDOWN (Aug 12)
+
+const BIRTHDAY_MONTH = 8;
+const BIRTHDAY_DAY = 12;
+let slowdownActive = false;
+let balloonInterval = null;
+
+function getNextBirthdayTarget() {
+    const now = new Date();
+    let target = new Date(now.getFullYear(), BIRTHDAY_MONTH - 1, BIRTHDAY_DAY, 0, 0, 0);
+    if (now > target) {
+        const endOfDay = new Date(now.getFullYear(), BIRTHDAY_MONTH - 1, BIRTHDAY_DAY, 23, 59, 59);
+        if (now <= endOfDay) return { isToday: true, target };
+        target = new Date(now.getFullYear() + 1, BIRTHDAY_MONTH - 1, BIRTHDAY_DAY, 0, 0, 0);
+    }
+    return { isToday: false, target };
+}
+
+function spawnBalloon() {
+    const layer = document.getElementById('balloonLayer');
+    if (!layer) return;
+
+    const el = document.createElement('div');
+    el.className = 'balloon';
+    el.textContent = Math.random() > 0.25 ? '🎈' : '🎂';
+    el.style.left = Math.random() * 92 + 'vw';
+    el.style.fontSize = (24 + Math.random() * 18) + 'px';
+    const duration = 7 + Math.random() * 5;
+    el.style.animationDuration = duration + 's';
+
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), duration * 1000);
+}
+
+function startBirthdayCelebration() {
+    const cake = document.getElementById('birthdayCake');
+    if (cake) cake.classList.add('show');
+    if (balloonInterval) return;
+
+    for (let i = 0; i < 6; i++) {
+        setTimeout(spawnBalloon, i * 450);
+    }
+    balloonInterval = setInterval(spawnBalloon, 1400);
+}
+
+function stopBirthdayCelebration() {
+    const cake = document.getElementById('birthdayCake');
+    if (cake) cake.classList.remove('show');
+    if (balloonInterval) {
+        clearInterval(balloonInterval);
+        balloonInterval = null;
+    }
+}
+
+function updateBirthdayCountdown() {
+    const { isToday, target } = getNextBirthdayTarget();
+    const headline = document.getElementById('slowdownHeadline');
+
+    if (isToday) {
+        headline.textContent = 'hbd my bunny & my star ily sm يابطلي ويانعمتي بهالحياه وكل عام وانت لي وكل عام وانت بخير';
+        document.getElementById('cdDays').textContent = '00';
+        document.getElementById('cdHours').textContent = '00';
+        document.getElementById('cdMinutes').textContent = '00';
+        document.getElementById('cdSeconds').textContent = '00';
+        startBirthdayCelebration();
+        return;
+    }
+
+    stopBirthdayCelebration();
+
+    const diff = Math.max(0, target - new Date());
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    headline.textContent = 'My bunny bd';
+    document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+    document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('cdMinutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('cdSeconds').textContent = String(seconds).padStart(2, '0');
+}
+
+function toggleSlowdownMode() {
+    slowdownActive = !slowdownActive;
+    document.body.classList.toggle('slowdown-mode', slowdownActive);
+
+    const btn = document.getElementById('slowdownBtn');
+    if (slowdownActive) {
+        stopGuitarMelody();
+        btn.textContent = 'SLOW DOWN: ON';
+    } else {
+        btn.textContent = 'SLOW DOWN: OFF';
+    }
+}
+
+updateBirthdayCountdown();
+setInterval(updateBirthdayCountdown, 1000);
 
 // ORIGINAL HOME ANIMALS
 
@@ -1371,33 +1580,6 @@ function autoPlayGuitar() {
         }, step.delay);
         guitarTimers.push(timer);
     });
-}
-
-// 67 TREND BOT
-
-const bot67Lines = [
-    '🫴 67... six sevennn',
-    '67 ✦ ' + pet.name + ' nailed the trend',
-    '67 👀 say it back',
-    '67 🎸 acoustic edition'
-];
-
-function trigger67Bot() {
-    const toast = document.getElementById('bot67Toast');
-    const numEl = document.getElementById('bot67Num');
-    const textEl = document.getElementById('bot67Text');
-
-    numEl.style.animation = 'none';
-    void numEl.offsetWidth;
-    numEl.style.animation = 'strumShake .35s ease-in-out';
-
-    const pick = bot67Lines[Math.floor(Math.random() * bot67Lines.length)];
-    textEl.textContent = pick;
-    toast.classList.add('show');
-
-    try {
-        strumString(246.94, '67', null);
-    } catch (_) {}
 }
 
 // ARCADE — TIC TAC TOE VS BOT
@@ -1839,7 +2021,7 @@ let beatPattern = [];
 let beatInputIndex = 0;
 let beatRound = 0;
 let beatBest = Number(localStorage.getItem('beatTapBest') || 0);
-let beatPhase = 'idle'; // 'idle' | 'bot' | 'player'
+let beatPhase = 'idle';
 let beatTimers = [];
 let beatWinIndex = 0;
 
@@ -1876,13 +2058,14 @@ function playBotBeatPattern() {
     beatPhase = 'bot';
     beatInputIndex = 0;
 
-    const gap = Math.max(360, 520 - (beatRound - 1) * 35);
+    const baseGap = slowdownActive ? 700 : 520;
+    const gap = Math.max(slowdownActive ? 540 : 360, baseGap - (beatRound - 1) * 35);
     document.getElementById('beatStatus').textContent = 'Watch the bot...';
 
     beatPattern.forEach((padIdx, i) => {
         const startAt = 450 + i * gap;
         const t = setTimeout(() => {
-            lightBeatPad(padIdx, 320, false);
+            lightBeatPad(padIdx, slowdownActive ? 420 : 320, false);
         }, startAt);
         beatTimers.push(t);
     });
@@ -1970,7 +2153,7 @@ function answerLove(choice) {
         return;
     }
 
-    reply.textContent = 'حتى انا احبك ياغلى شي بدنياي ';
+    reply.textContent = 'حتى انا احبك ياغلى شي بدنياي';
 }
 
 </script>
