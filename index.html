@@ -18,6 +18,34 @@ body {
     padding: 50px 20px;
     transition: background .8s ease, color .8s ease;
     overflow-x: hidden;
+    position: relative;
+}
+
+/* AMBIENT FULL-PAGE BACKGROUND */
+.ambient-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.ambient-item {
+    position: absolute;
+    color: #ffffff;
+    user-select: none;
+    animation: ambientTwinkle var(--dur, 4.5s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes ambientTwinkle {
+    0%, 100% { opacity: 0.12; transform: translateY(0px) scale(0.95); }
+    50% { opacity: var(--peak, 0.55); transform: translateY(-10px) scale(1.08); }
+}
+
+body.slowdown-mode .ambient-item {
+    animation-duration: 9.5s;
+    opacity: 0.25;
 }
 
 .container { max-width: 750px; margin: auto; position: relative; z-index: 1; }
@@ -52,7 +80,7 @@ h2 em { color: #888; }
     background: #111;
     border: 1px solid #292929;
     padding: 24px 20px;
-    margin: 0 auto 44px;
+    margin: 0 auto 24px;
     max-width: 560px;
     transition: all .8s ease;
     position: relative;
@@ -151,6 +179,58 @@ body.slowdown-mode .decor-item {
     opacity: 0.55;
 }
 
+/* TOGETHER COUNTER BOX (SINCE 18 SEP 2026) */
+.together-box {
+    background: #111;
+    border: 1px solid #292929;
+    padding: 20px 18px;
+    margin: 0 auto 44px;
+    max-width: 560px;
+    transition: all .8s ease;
+    position: relative;
+    overflow: visible;
+}
+
+.together-title {
+    margin: 8px 0 4px;
+    font-size: 19px;
+    font-weight: 300;
+    color: #eee;
+    position: relative;
+    z-index: 3;
+}
+
+.together-sub {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    color: #777;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 3;
+}
+
+.together-decor-layer {
+    position: absolute;
+    inset: -12px;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 2;
+}
+
+.together-decor {
+    position: absolute;
+    font-size: 18px;
+    opacity: 0.78;
+    animation: decorFloat var(--dur, 5.2s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+.together-decor.t1 { top: -14px; left: 50%; transform: translateX(-50%); --dur: 5.4s; --delay: 0s; color: #e6c675; }
+.together-decor.t2 { top: -8px; left: 10%; --dur: 4.9s; --delay: -1.1s; color: #f4d68a; }
+.together-decor.t3 { top: -8px; right: 10%; --dur: 5.8s; --delay: -2s; color: #f4d68a; }
+.together-decor.t4 { bottom: -10px; left: 16%; --dur: 5.1s; --delay: -0.6s; }
+.together-decor.t5 { bottom: -10px; right: 16%; --dur: 6.1s; --delay: -1.7s; }
+
 /* BIRTHDAY BALLOONS */
 .balloon-layer {
     position: fixed;
@@ -184,6 +264,7 @@ body.slowdown-mode {
 body.slowdown-mode .panel,
 body.slowdown-mode .animal,
 body.slowdown-mode .slowdown-box,
+body.slowdown-mode .together-box,
 body.slowdown-mode .envelope-box,
 body.slowdown-mode .music-player {
     background: #141312;
@@ -508,16 +589,34 @@ input:focus, textarea:focus { border-color: #777; }
     margin: 0;
     padding: 16px 4px;
     background: #1b1b1b;
-    color: #eee;
-    border: 1px solid #3a3a3a;
+    color: var(--str-color, #eee);
+    border: 1px solid var(--str-color, #3a3a3a);
     font-size: 11px;
+    font-weight: bold;
+    box-shadow: inset 0 -2px 0 var(--str-color, #555);
 }
+
+#str-E2 { --str-color: #e57373; }
+#str-A2 { --str-color: #f0b27a; }
+#str-D3 { --str-color: #f7dc6f; }
+#str-G3 { --str-color: #82e0aa; }
+#str-B3 { --str-color: #7fb3d5; }
+#str-E4 { --str-color: #c39bd3; }
 
 .guitar-strings button:hover,
 .guitar-strings button.active-string {
-    background: #eee;
+    background: var(--str-color, #eee);
     color: #111;
-    border-color: #eee;
+    border-color: var(--str-color, #eee);
+    box-shadow: 0 0 14px var(--str-color, #eee);
+}
+
+.melody-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
 }
 
 /* FARM / ZOO */
@@ -751,6 +850,7 @@ footer {
 
 <body>
 
+<div class="ambient-bg" id="ambientBg"></div>
 <div class="balloon-layer" id="balloonLayer"></div>
 
 <div class="container">
@@ -798,6 +898,40 @@ three little creatures, one little universe.
 </div>
 
 <button class="dark" id="slowdownBtn" onclick="toggleSlowdownMode()">SLOW DOWN: OFF</button>
+</div>
+
+<!-- TOGETHER COUNTER BOX (SINCE 18 SEP 2026) -->
+
+<div class="together-box" id="togetherBox">
+<div class="together-decor-layer">
+    <span class="together-decor t1">♛</span>
+    <span class="together-decor t2">✦</span>
+    <span class="together-decor t3">✦</span>
+    <span class="together-decor t4">♡</span>
+    <span class="together-decor t5">✦</span>
+</div>
+<div class="subtitle">SINCE 18 SEP 2026</div>
+<div class="together-title">أيامنا سوا</div>
+
+<div class="countdown-grid">
+<div class="countdown-cell">
+<div class="countdown-num" id="tgDays">00</div>
+<div class="countdown-label">D</div>
+</div>
+<div class="countdown-cell">
+<div class="countdown-num" id="tgHours">00</div>
+<div class="countdown-label">H</div>
+</div>
+<div class="countdown-cell">
+<div class="countdown-num" id="tgMinutes">00</div>
+<div class="countdown-label">M</div>
+</div>
+<div class="countdown-cell">
+<div class="countdown-num" id="tgSeconds">00</div>
+<div class="countdown-label">SEC</div>
+</div>
+</div>
+<div class="together-sub">كل ثانية معك أحلى</div>
 </div>
 
 <!-- HOME ANIMALS -->
@@ -877,7 +1011,7 @@ I hope it makes you smile.
 
 <button onclick="savePetName()">SAVE NAME</button>
 <button class="dark" onclick="openPet(pet.emoji,pet.type)">
-OPEN PET ROOM ↗
+OPEN PET ROOM ↗️
 </button>
 </div>
 
@@ -1006,7 +1140,7 @@ Choose a song to start.
 
 <div class="subtitle">03.5 — LIVE ACOUSTIC</div>
 <h2>Guitar <em>Corner.</em></h2>
-<p class="section-desc">tap a string or let your little friend play.</p>
+<p class="section-desc">tap a colored string or pick a grand melody.</p>
 
 <div class="panel">
 <div class="guitar-stage">
@@ -1026,8 +1160,10 @@ Choose a song to start.
 <button id="str-E4" onclick="strumString(329.63, 'E4', this)">E4</button>
 </div>
 
-<div>
-<button onclick="autoPlayGuitar()">AUTO PLAY MELODY</button>
+<div class="melody-bar">
+<button onclick="playMelodyPreset('royal')">♛ ROYAL ARPEGGIO</button>
+<button class="dark" onclick="playMelodyPreset('midnight')">☾ MIDNIGHT VALSE</button>
+<button class="dark" onclick="playMelodyPreset('slow')">〰 SLOWDOWN ECHO</button>
 <button class="dark" onclick="stopGuitarMelody()">STOP</button>
 </div>
 </div>
@@ -1185,6 +1321,34 @@ MADE JUST FOR YOU · 2026
 
 <script>
 
+// AMBIENT FULL-PAGE STARS & RANDOM ELEMENTS
+
+(function initAmbientBg() {
+    const bg = document.getElementById('ambientBg');
+    if (!bg) return;
+
+    const glyphs = ['✦', '✧', '·', '♡', '☾', '☁', '🍓', '♛'];
+    const count = 34;
+
+    for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'ambient-item';
+        const isStar = i % 2 === 0 || Math.random() < 0.55;
+        el.textContent = isStar
+            ? (Math.random() > 0.5 ? '✦' : '·')
+            : glyphs[Math.floor(Math.random() * glyphs.length)];
+
+        el.style.left = (Math.random() * 98) + '%';
+        el.style.top = (Math.random() * 98) + '%';
+        el.style.fontSize = (isStar ? (10 + Math.random() * 12) : (13 + Math.random() * 9)) + 'px';
+        el.style.setProperty('--dur', (3.5 + Math.random() * 4.5).toFixed(1) + 's');
+        el.style.setProperty('--delay', (-Math.random() * 5).toFixed(1) + 's');
+        el.style.setProperty('--peak', (isStar ? 0.65 : 0.35).toFixed(2));
+        if (el.textContent === '♛') el.style.color = '#e6c675';
+        bg.appendChild(el);
+    }
+})();
+
 // BIRTHDAY SLOWDOWN & COUNTDOWN (Aug 12)
 
 const BIRTHDAY_MONTH = 8;
@@ -1268,6 +1432,24 @@ function updateBirthdayCountdown() {
     document.getElementById('cdSeconds').textContent = String(seconds).padStart(2, '0');
 }
 
+// TOGETHER COUNTER (SINCE 18 SEP 2026)
+
+const TOGETHER_START = new Date(2026, 8, 18, 0, 0, 0);
+
+function updateTogetherCounter() {
+    const now = new Date();
+    const diff = Math.max(0, now - TOGETHER_START);
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    document.getElementById('tgDays').textContent = String(days).padStart(2, '0');
+    document.getElementById('tgHours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('tgMinutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('tgSeconds').textContent = String(seconds).padStart(2, '0');
+}
+
 function toggleSlowdownMode() {
     slowdownActive = !slowdownActive;
     document.body.classList.toggle('slowdown-mode', slowdownActive);
@@ -1282,7 +1464,11 @@ function toggleSlowdownMode() {
 }
 
 updateBirthdayCountdown();
-setInterval(updateBirthdayCountdown, 1000);
+updateTogetherCounter();
+setInterval(() => {
+    updateBirthdayCountdown();
+    updateTogetherCounter();
+}, 1000);
 
 // EXTRA SOFT DECOR PULSE AROUND COUNTDOWN
 (function () {
@@ -1555,10 +1741,46 @@ function searchMusic(platform) {
     window.open(url + encodeURIComponent(query),'_blank');
 }
 
-// GUITAR CORNER (WEB AUDIO SYNTH)
+// GUITAR CORNER (WEB AUDIO SYNTH + GRAND MELODIES)
 
 let audioCtx = null;
 let guitarTimers = [];
+
+const STRING_NOTES = {
+    E2: { freq: 82.41,  id: 'str-E2' },
+    A2: { freq: 110.00, id: 'str-A2' },
+    D3: { freq: 146.83, id: 'str-D3' },
+    G3: { freq: 196.00, id: 'str-G3' },
+    B3: { freq: 246.94, id: 'str-B3' },
+    E4: { freq: 329.63, id: 'str-E4' }
+};
+
+const MELODY_PRESETS = {
+    royal: {
+        label: '♛ Royal Arpeggio',
+        steps: [
+            ['E2', 0], ['G3', 240], ['B3', 480], ['E4', 720],
+            ['B3', 1020], ['G3', 1260], ['D3', 1520], ['G3', 1760],
+            ['B3', 2000], ['E4', 2240], ['D3', 2580], ['E2', 2920]
+        ]
+    },
+    midnight: {
+        label: '☾ Midnight Valse',
+        steps: [
+            ['A2', 0], ['E4', 320], ['B3', 640],
+            ['D3', 1060], ['G3', 1380], ['B3', 1700],
+            ['E2', 2120], ['B3', 2440], ['G3', 2760],
+            ['A2', 3180], ['E4', 3500]
+        ]
+    },
+    slow: {
+        label: '〰 Slowdown Echo',
+        steps: [
+            ['D3', 0], ['A2', 520], ['G3', 1040],
+            ['B3', 1620], ['E4', 2200], ['B3', 2840]
+        ]
+    }
+};
 
 function getAudioContext() {
     if(!audioCtx) {
@@ -1611,7 +1833,7 @@ function strumString(freq, noteName, btnEl) {
 
     if(btnEl) {
         btnEl.classList.add('active-string');
-        setTimeout(() => btnEl.classList.remove('active-string'), 240);
+        setTimeout(() => btnEl.classList.remove('active-string'), 280);
     }
 
     document.getElementById('guitarStatus').textContent =
@@ -1624,28 +1846,22 @@ function stopGuitarMelody() {
     document.getElementById('guitarStatus').textContent = 'Stopped.';
 }
 
-function autoPlayGuitar() {
+function playMelodyPreset(presetKey) {
     stopGuitarMelody();
+    const preset = MELODY_PRESETS[presetKey];
+    if(!preset) return;
 
-    const melody = [
-        { freq: 146.83, note: 'D3', id: 'str-D3', delay: 0 },
-        { freq: 196.00, note: 'G3', id: 'str-G3', delay: 280 },
-        { freq: 246.94, note: 'B3', id: 'str-B3', delay: 560 },
-        { freq: 329.63, note: 'E4', id: 'str-E4', delay: 840 },
-        { freq: 246.94, note: 'B3', id: 'str-B3', delay: 1180 },
-        { freq: 196.00, note: 'G3', id: 'str-G3', delay: 1460 },
-        { freq: 110.00, note: 'A2', id: 'str-A2', delay: 1780 },
-        { freq: 196.00, note: 'G3', id: 'str-G3', delay: 2080 }
-    ];
-
+    const factor = slowdownActive ? 1.35 : 1;
     document.getElementById('guitarStatus').textContent =
-        pet.name + ' is playing a little song for you...';
+        pet.name + ' is playing ' + preset.label + '...';
 
-    melody.forEach(step => {
+    preset.steps.forEach(([note, delay]) => {
+        const spec = STRING_NOTES[note];
+        if(!spec) return;
         const timer = setTimeout(() => {
-            const btn = document.getElementById(step.id);
-            strumString(step.freq, step.note, btn);
-        }, step.delay);
+            const btn = document.getElementById(spec.id);
+            strumString(spec.freq, note, btn);
+        }, Math.round(delay * factor));
         guitarTimers.push(timer);
     });
 }
